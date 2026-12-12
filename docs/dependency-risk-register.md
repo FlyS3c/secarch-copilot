@@ -112,9 +112,15 @@ report 9 finding records from 8 unique advisories: 4 ChromaDB advisories and
 4 orjson advisories. The two additional ChromaDB records in the runtime count
 are duplicate scanner records for `PYSEC-2026-311`.
 
-No approved exception or suppression was added for orjson. The previous
-ChromaDB exception is marked expired and pending maintainer review; this
-review does not renew it.
+Temporary exceptions were approved on 2026-12-12 for this repository's
+controlled local demonstration scope. They expire on 2027-01-11 and must be
+renewed only after an explicit review. The exceptions do not approve
+production or internet-facing deployment.
+
+| Dependency | Package state | PYSEC IDs | Suppression scope |
+|---|---|---|---|
+| `chromadb==1.5.9` | Genuine vulnerability; no patched release | `PYSEC-2026-311`, `PYSEC-2026-3813`, `PYSEC-2026-3814`, `PYSEC-2026-3815` | Embedded `PersistentClient` only |
+| `orjson==3.13.0` | Genuine vulnerability; no patched release | `PYSEC-2026-4403`, `PYSEC-2026-4404`, `PYSEC-2026-4405`, `PYSEC-2026-4406` | Local demo; no untrusted direct serializer or memoryview input |
 
 ### ChromaDB reassessment
 
@@ -139,6 +145,24 @@ All ChromaDB server and multi-tenant authorization vulnerabilities remain
 genuine and unpatched. Embedded mode and application controls reduce exposure
 but do not eliminate the package risk.
 
+### orjson reassessment
+
+The latest published `orjson` release remains `3.13.0`. The four current
+advisories affect the serializer or decoder used by application dependencies
+and have no reported fixed version:
+
+| Advisory | Risk |
+|---|---|
+| `PYSEC-2026-4403` / `CVE-2026-111182` / `GHSA-8w9h-qcf8-jg86` | Hash collisions can overwrite authorization or other fields |
+| `PYSEC-2026-4404` / `CVE-2026-111186` / `GHSA-gxwc-9pfr-x84p` | Heap buffer overflow when serializing attacker-controlled lists or tuples |
+| `PYSEC-2026-4405` / `CVE-2026-111189` / `GHSA-xx49-6mph-j9xm` | Use-after-free when decoding a released `memoryview` |
+| `PYSEC-2026-4406` / `CVE-2026-120506` / `GHSA-x24x-6cph-g679` | Heap buffer corruption when serializing deeply nested arrays |
+
+The application must not expose direct `orjson.dumps()` or `orjson.loads()`
+input surfaces to untrusted users. The temporary exception is limited to the
+controlled local demonstration scope and does not cover processing attacker-
+controlled data that can trigger these paths.
+
 ### Verified compensating controls
 
 Code-inspection evidence confirmed:
@@ -161,10 +185,10 @@ Executable evidence:
 
 ### Remaining residual risk and maintainer decisions
 
-The ChromaDB temporary acceptance is expired and requires explicit maintainer
-approval before renewal. orjson advisories require a maintainer vulnerability
-decision, because pip-audit reports no fixed version. Production,
-internet-facing, autonomous, and multi-user use remain prohibited.
+The ChromaDB and orjson temporary acceptance is approved through
+2027-01-11 for controlled local demonstrations only. It requires explicit
+renewal after the deadline or immediately after a relevant risk trigger.
+Production, internet-facing, autonomous, and multi-user use remain prohibited.
 
 Immediate reconsideration triggers:
 

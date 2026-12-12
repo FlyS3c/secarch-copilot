@@ -61,11 +61,19 @@ jobs:
         run: python -m bandit -r app scripts
 
       - name: Dependency audit
-        # ChromaDB and orjson findings require maintainer disposition.
-        # No renewed or new vulnerability exceptions are applied.
+        # Temporary exceptions are documented in
+        # docs/dependency-risk-register.md and expire on 2027-01-11.
         run: |
           python -m pip_audit \
-            --requirement requirements-linux.txt
+            --requirement requirements-linux.txt \
+            --ignore-vuln PYSEC-2026-311 \
+            --ignore-vuln PYSEC-2026-3813 \
+            --ignore-vuln PYSEC-2026-3814 \
+            --ignore-vuln PYSEC-2026-3815 \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406
 
       - name: Tests and coverage
         run: |
