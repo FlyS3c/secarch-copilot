@@ -9,3 +9,5 @@ pypdf
 python-docx
 python-multipart
 httpx
+filelock>=4.5.1
+orjson>=3.13.0
