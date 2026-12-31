@@ -1,0 +1,43 @@
+{
+  "system_name": "CareBridge Telehealth Portal",
+  "purpose": "Allow fictional patients to authenticate to an internet-facing cloud web application, view sensitive health records, and send messages that a large language model (LLM) summarizes for clinicians.",
+  "components": [
+    "Patient web application",
+    "REST API",
+    "PostgreSQL database",
+    "Cloud object storage for lab result PDFs",
+    "LLM message summarizer",
+    "Admin console"
+  ],
+  "data_classes": [
+    "Fictional patient health records",
+    "Patient and clinician messages",
+    "Login credentials and session tokens",
+    "Audit logs"
+  ],
+  "identities": [
+    "Patient (password, MFA optional)",
+    "Clinician (single sign-on with MFA)",
+    "Support agent (shared administrator account)",
+    "API service account (long-lived access key)"
+  ],
+  "integrations": [
+    "Hosted LLM API",
+    "Video visit provider",
+    "External laboratory results feed",
+    "Email and SMS notification service"
+  ],
+  "network_boundaries": [
+    "Internet to patient web application",
+    "Web application to REST API",
+    "REST API to database and object storage",
+    "REST API to external LLM API",
+    "Support staff to admin console over the public internet"
+  ],
+  "data_flows": [
+    "Patient sends message to REST API, which forwards it to the hosted LLM API",
+    "LLM summary is stored in the database and shown to the clinician",
+    "Laboratory feed uploads result PDFs to object storage",
+    "Support agent resets patient accounts through the admin console"
+  ]
+}

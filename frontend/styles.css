@@ -254,3 +254,10 @@ button.secondary {
         flex-direction: column;
     }
 }
+
+.citation-excerpt {
+    margin: 0.35rem 0 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid #cbd5e1;
+    font-family: inherit;
+}

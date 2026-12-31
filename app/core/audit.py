@@ -30,7 +30,7 @@ class AuditEvent(BaseModel):
         default_factory=list,
         max_length=20,
     )
-    retrieved_chunk_count: int = Field(ge=0, le=8)
+    retrieved_chunk_count: int = Field(ge=0, le=100)
     latency_ms: int = Field(ge=0)
     result: Literal["success", "abstained", "error"]
     error_category: str | None = Field(

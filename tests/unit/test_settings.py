@@ -29,10 +29,10 @@ def valid_settings(tmp_path: Path, **overrides) -> Settings:
 def test_valid_settings_are_loaded(tmp_path: Path) -> None:
     application_settings = valid_settings(tmp_path)
 
-    assert application_settings.generation_model == "llama3.2:3b"
+    assert application_settings.generation_model == "qwen3:8b"
     assert application_settings.embedding_model == "embeddinggemma"
     assert application_settings.secarch_tenant == "portfolio-demo"
-    assert application_settings.max_results == 4
+    assert application_settings.evidence_per_check == 2
     assert application_settings.chroma_path == tmp_path / "chroma"
 
 
@@ -56,7 +56,7 @@ def test_invalid_result_limit_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValidationError):
         valid_settings(
             tmp_path,
-            max_results=9,
+            evidence_per_check=9,
         )
 
 

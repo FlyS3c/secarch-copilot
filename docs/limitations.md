@@ -1,6 +1,6 @@
 # Limitations and Intended Use
 
-Last reviewed: 2026-09-15
+Last reviewed: 2026-12-31
 
 ## Current decision
 
@@ -36,9 +36,9 @@ Citation identifier validation does not prove that:
 * The cited evidence is complete or current
 * The generated risk severity is justified
 
-Human review of the recorded grounded evaluation found that none of the three generated findings were fully supported by their cited evidence. The model introduced unsupported assumptions and recommendations and misinterpreted cited guidance.
+Human review of the September 2026 design found that none of the three generated findings were fully supported by their cited evidence. The model introduced unsupported assumptions and recommendations and misinterpreted cited guidance.
 
-This semantic-grounding failure is a primary reason production and autonomous use remain prohibited. See `docs/evaluation-report.md` for the recorded results.
+No such review has been done yet for the current design. This semantic-grounding failure is a primary reason production and autonomous use remain prohibited. See `docs/evaluation-report.md` for the recorded results.
 
 ## Retrieval limitations
 
@@ -82,6 +82,10 @@ They may omit:
 * Organization-specific risk and control requirements
 
 The project does not perform live asset discovery, configuration review, vulnerability scanning, penetration testing, source-code analysis, or control-effectiveness validation.
+
+## Check coverage
+
+The application looks for a fixed list of weaknesses in `app/analysis/topics.py`. It can miss any weakness outside that list, or one that the description only implies. Topics without a match are returned as open questions.
 
 ## Architecture-review limitations
 
@@ -167,7 +171,7 @@ Binding the API beyond `127.0.0.1` or exposing it through a tunnel, proxy, local
 
 Model-dependent requests can be slow and vary based on hardware, model state, prompt size, evidence size, and model availability.
 
-The recorded evaluation reported a P95 latency of approximately 123 seconds. This does not establish a production service-level objective.
+Reviews with findings took about six minutes in the December 2026 evaluation. If the computer sleeps, the request can time out. This does not establish a production service-level objective.
 
 The local configuration limits concurrent model requests to reduce resource exhaustion. It is not designed for high-volume or multi-user workloads.
 

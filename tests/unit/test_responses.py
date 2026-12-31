@@ -67,9 +67,9 @@ def test_unexpected_field_is_rejected() -> None:
         ArchitectureReview.model_validate(payload)
 
 
-def test_more_than_ten_findings_is_rejected() -> None:
+def test_more_than_fifteen_findings_are_rejected() -> None:
     payload = valid_review()
-    payload["findings"] = [valid_finding(number) for number in range(1, 12)]
+    payload["findings"] = [valid_finding(number) for number in range(1, 17)]
 
     with pytest.raises(ValidationError):
         ArchitectureReview.model_validate(payload)

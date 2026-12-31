@@ -6,6 +6,11 @@ from uuid import uuid4
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.analysis.engine import (
+    ModelBusyError,
+    ModelOutputError,
+    ModelTimeoutError,
+)
 from app.api.dependencies import get_user_context
 from app.api.limits import (
     LocalRateLimitMiddleware,
@@ -18,11 +23,7 @@ from app.models.requests import (
     ThreatModelRequest,
 )
 from app.models.responses import ArchitectureReview, ThreatModel
-from app.workflows.architecture_review import (
-    ModelBusyError,
-    ModelTimeoutError,
-    run_architecture_review,
-)
+from app.workflows.architecture_review import run_architecture_review
 from app.workflows.threat_model import run_threat_model
 
 app = FastAPI(
@@ -88,6 +89,11 @@ def architecture_review(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
             detail="The local model did not respond in time.",
         ) from exc
+    except ModelOutputError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The local model did not return a usable response.",
+        ) from exc
 
 
 @app.post(
@@ -120,4 +126,9 @@ def threat_model(
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
             detail="The local model did not respond in time.",
+        ) from exc
+    except ModelOutputError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="The local model did not return a usable response.",
         ) from exc

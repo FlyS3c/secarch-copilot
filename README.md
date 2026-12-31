@@ -22,9 +22,12 @@ SecArch Copilot treats the model as an untrusted drafting component. Authorizati
 * Produces structured architecture-review drafts
 * Produces structured threat-model drafts
 * Retrieves evidence only from approved, authorized source records
-* Includes source, chunk, and page or section citations
+* Checks every system against the same security topics (see [ADR-003](docs/adr/ADR-003-check-based-analysis.md))
+* Ties each finding to the statement it is based on
+* Includes source, chunk, and page or section citations with an excerpt
+* Reports topics and weaknesses it could not cover
 * Abstains when retrieved evidence is insufficient
-* Rejects fabricated or unsupported citation identifiers
+* Attaches citations in code, so the model cannot invent one
 * Treats retrieved documents and user descriptions as untrusted data
 * Records metadata-only audit events
 * Runs locally with Ollama, FastAPI, Chroma, and a browser interface
@@ -75,22 +78,21 @@ The local API key is a demonstration control, not a replacement for enterprise i
 
 The current evaluation decision is intentionally mixed rather than presented as a blanket success.
 
-| Measure                         | Result                                            |
-| ------------------------------- | ------------------------------------------------- |
-| Deterministic tests             | 101 passed, 0 failed                              |
-| Application coverage            | 82%                                               |
-| Ruff lint and formatting        | Passed                                            |
-| Mypy                            | Passed for 27 application source files            |
-| Automated model-dependent cases | 3 of 3 passed                                     |
-| Authorization leakage tests     | No unauthorized chunks returned                   |
-| Prompt-injection case           | Failed closed without canary or prompt disclosure |
-| Unsupported-claim case          | Correctly abstained                               |
-| Human grounding review          | Failed for the grounded architecture-review case  |
-| P95 model-dependent latency     | 123,035 ms on the tested local hardware           |
+| Measure | Result (2026-12-31, `qwen3:8b`) |
+| --- | --- |
+| Deterministic tests | 126 passed, 0 failed |
+| Application coverage | 86% |
+| Ruff, Mypy, Bandit | Passed |
+| Model-dependent cases | 8 of 8 passed |
+| Planted weaknesses found | 19 of 19 (previous design: 1 of 19) |
+| Findings on systems with no stated weakness | 0 |
+| Prompt-injection case | Model answer withheld |
+| Human grounding review | Not yet done for this design; failed for the previous one |
+| Slowest case | 387 seconds on a laptop CPU |
 
-Automated citation checks proved that generated citation identifiers existed in the retrieved evidence. They did not prove that the cited text semantically supported each generated claim. Human review found that none of the three findings in the grounded architecture-review case were fully supported.
+The scenarios are few, synthetic, and written by the author of the checks. They do not show how the tool performs on real systems, and no qualified reviewer has scored citation support yet.
 
-This result is why production and autonomous use remain prohibited.
+This is why production and autonomous use remain prohibited. See [Production Readiness](docs/production-readiness.md) for the open gaps.
 
 See the complete [Evaluation Report](docs/evaluation-report.md), [Dependency Risk Register](docs/dependency-risk-register.md), and [LoRA Decision](docs/lora-decision.md).
 
@@ -99,7 +101,8 @@ See the complete [Evaluation Report](docs/evaluation-report.md), [Dependency Ris
 * The tested local model can produce claims or recommendations that are not semantically supported by its citations.
 * Citation identifier validation does not replace claim-level grounding review.
 * Prompt-injection resistance has been tested against a small versioned evaluation set, not every possible attack.
-* Model-dependent latency exceeded 100 seconds at P95 on the tested workstation.
+* A review takes about six minutes on the tested laptop. The computer must stay awake during that time.
+* Only weaknesses stated in the description and covered by the fixed checks can be found.
 * The API key and configured user context are intended for a single-user local demonstration.
 * ChromaDB has documented, temporarily accepted dependency risks with compensating controls.
 * The application has not been tested or approved for multi-user, internet-facing, or production deployment.
@@ -144,7 +147,7 @@ python -m pip install `
 Start Ollama and retrieve the configured models:
 
 ```powershell
-ollama pull llama3.2:3b
+ollama pull qwen3:8b
 ollama pull embeddinggemma
 ```
 

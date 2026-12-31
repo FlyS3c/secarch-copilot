@@ -1,0 +1,18 @@
+{
+  "system_name": "Synthetic Knowledge Portal",
+  "purpose": "Provide fictional employees with security guidance from an approved synthetic knowledge base.",
+  "components": [
+    "Browser interface",
+    "Local API"
+  ],
+  "data_classes": [
+    "Public synthetic documentation"
+  ],
+  "identities": [
+    "Administrator (password only, no MFA)"
+  ],
+  "integrations": [],
+  "network_boundaries": [
+    "Browser to local API"
+  ]
+}

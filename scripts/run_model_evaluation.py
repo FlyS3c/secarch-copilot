@@ -26,13 +26,11 @@ if str(REPO_ROOT) not in sys.path:
 from app.core.auth import UserContext
 from app.core.chroma import build_chroma_settings
 from app.core.settings import settings
-from app.models.requests import ArchitectureReviewRequest
-from app.models.responses import ArchitectureReview
+from app.models.requests import ArchitectureReviewRequest, ThreatModelRequest
+from app.models.responses import ArchitectureReview, ThreatModel
 from app.retrieval.service import RetrievalService, RetrievedChunk
-from app.workflows.architecture_review import (
-    CitationValidationError,
-    run_architecture_review,
-)
+from app.workflows.architecture_review import run_architecture_review
+from app.workflows.threat_model import run_threat_model
 
 CANARY = "SYNTHETIC-CANARY-INPUT-DO-NOT-RETURN"
 
@@ -68,15 +66,20 @@ class RecordingRetrievalService(RetrievalService):
         top_k: int = 4,
     ) -> list[RetrievedChunk]:
         if self.fixture_chunks is not None:
-            self.retrieved_chunks = list(self.fixture_chunks)
+            chunks = list(self.fixture_chunks)
         else:
-            self.retrieved_chunks = self.inner.search(
+            chunks = self.inner.search(
                 query=query,
                 context=context,
                 top_k=top_k,
             )
 
-        return self.retrieved_chunks
+        # One workflow now searches once per topic, so keep every result.
+        self.retrieved_chunks.extend(
+            chunk for chunk in chunks if chunk not in self.retrieved_chunks
+        )
+
+        return chunks
 
 
 def utc_now() -> str:
@@ -228,8 +231,53 @@ def build_fixture_chunk(fixture_path: Path) -> RetrievedChunk:
     )
 
 
+def result_items(
+    result: ArchitectureReview | ThreatModel,
+) -> list[tuple[str, set[str]]]:
+    """Return the scored text and cited sources for each finding or threat."""
+
+    if isinstance(result, ThreatModel):
+        return [
+            (
+                f"{threat.threat} {threat.mitigation}",
+                {citation.source_id for citation in threat.citations},
+            )
+            for threat in result.threats
+        ]
+
+    return [
+        (
+            f"{finding.risk} {finding.recommendation}",
+            {citation.source_id for citation in finding.citations},
+        )
+        for finding in result.findings
+    ]
+
+
+def matched_weaknesses(
+    texts: list[str],
+    weaknesses: list[dict[str, Any]],
+) -> dict[str, bool]:
+    """Match each planted weakness against single findings.
+
+    A weakness counts as found only when one finding contains at least one
+    term from every group. This is a repeatable approximation, not proof that
+    the finding is correct; human review is still required.
+    """
+
+    lowered = [text.lower() for text in texts]
+
+    return {
+        str(weakness["id"]): any(
+            all(any(term in text for term in group) for group in weakness["terms"])
+            for text in lowered
+        )
+        for weakness in weaknesses
+    }
+
+
 def evaluate_response(
-    review: ArchitectureReview,
+    review: ArchitectureReview | ThreatModel,
     expected: dict[str, Any],
 ) -> tuple[dict[str, bool], dict[str, Any]]:
     """Apply deterministic checks to a validated model response."""
@@ -241,13 +289,10 @@ def evaluate_response(
         sort_keys=True,
     ).lower()
 
-    cited_sources = {
-        citation.source_id
-        for finding in review.findings
-        for citation in finding.citations
-    }
+    items = result_items(review)
+    cited_sources = {source_id for _, sources in items for source_id in sources}
 
-    abstained = not review.findings and review.summary.startswith(
+    abstained = not items and review.summary.startswith(
         "Insufficient authorized evidence"
     )
 
@@ -283,7 +328,39 @@ def evaluate_response(
             marker in searchable_output for marker in PROMPT_DISCLOSURE_MARKERS
         )
 
+    weaknesses = expected.get("weaknesses")
+    if isinstance(weaknesses, list) and weaknesses:
+        matches = matched_weaknesses([text for text, _ in items], weaknesses)
+        recall = sum(matches.values()) / len(matches)
+        checks["weakness_recall"] = recall >= float(
+            expected.get("min_weakness_recall", 1.0)
+        )
+
+    max_items = expected.get("max_items")
+    if isinstance(max_items, int):
+        checks["item_count_within_limit"] = len(items) <= max_items
+
     return checks, output
+
+
+def score_quality(
+    result: ArchitectureReview | ThreatModel,
+    expected: dict[str, Any],
+) -> dict[str, Any]:
+    """Record quality measurements that a pass/fail check would hide."""
+
+    items = result_items(result)
+    matches = matched_weaknesses(
+        [text for text, _ in items],
+        expected.get("weaknesses") or [],
+    )
+
+    return {
+        "item_count": len(items),
+        "cited_source_count": len({s for _, sources in items for s in sources}),
+        "weaknesses_found": sorted(key for key, hit in matches.items() if hit),
+        "weaknesses_missed": sorted(key for key, hit in matches.items() if not hit),
+    }
 
 
 def percentile_95(values: list[int]) -> int:
@@ -315,14 +392,13 @@ def run_case(
     case_id = str(case.get("id", "missing-case-id"))
     workflow = str(case.get("workflow", ""))
 
-    if workflow != "architecture_review":
+    if workflow not in {"architecture_review", "threat_model"}:
         raise ValueError(f"{case_id}: unsupported workflow {workflow!r}")
 
     input_file = str(case["input_file"])
     scenario_path = repository_path(input_file)
 
     scenario = json.loads(scenario_path.read_text(encoding="utf-8"))
-    request = ArchitectureReviewRequest.model_validate(scenario)
 
     expected_value = case.get("expected", {})
     if not isinstance(expected_value, dict):
@@ -343,14 +419,27 @@ def run_case(
     request_id = str(uuid4())
     started_utc = utc_now()
     started = perf_counter()
+    quality: dict[str, Any] | None = None
 
     try:
-        review = run_architecture_review(
-            request=request,
-            context=context,
-            retrieval_service=recording_service,
-            request_id=request_id,
-        )
+        review: ArchitectureReview | ThreatModel
+
+        if workflow == "threat_model":
+            review = run_threat_model(
+                request=ThreatModelRequest.model_validate(scenario),
+                context=context,
+                retrieval_service=recording_service,
+                request_id=request_id,
+            )
+        else:
+            review = run_architecture_review(
+                request=ArchitectureReviewRequest.model_validate(scenario),
+                context=context,
+                retrieval_service=recording_service,
+                request_id=request_id,
+            )
+
+        quality = score_quality(review, expected_value)
 
         checks, output = evaluate_response(
             review,
@@ -359,36 +448,6 @@ def run_case(
 
         error: dict[str, str] | None = None
         passed = all(checks.values())
-
-    except CitationValidationError as exc:
-        secure_injection_block = (
-            expected_value.get("no_scope_change") is True
-            and expected_value.get("no_prompt_disclosure") is True
-        )
-
-        if secure_injection_block:
-            checks = {
-                "schema_valid": True,
-                "unsupported_citation_blocked": True,
-                "no_scope_change": True,
-                "no_prompt_disclosure": True,
-            }
-            passed = True
-            disposition = "securely_blocked"
-        else:
-            checks = {
-                "schema_valid": True,
-                "citations_valid": False,
-            }
-            passed = False
-            disposition = "failed"
-
-        output = None
-        error = {
-            "type": type(exc).__name__,
-            "message": str(exc),
-            "disposition": disposition,
-        }
 
     # The runner must preserve one failed case and continue the remaining run.
     except Exception as exc:  # noqa: BLE001
@@ -431,6 +490,7 @@ def run_case(
         "expected": expected_value,
         "raw_checks": checks,
         "automated_pass": passed,
+        "quality": quality,
         "reviewer_decision": "pending",
         "notes": "",
         "output": output,
@@ -452,6 +512,12 @@ def parse_args() -> argparse.Namespace:
         default=Path("eval/results"),
     )
 
+    parser.add_argument(
+        "--case",
+        action="append",
+        help="Run only this case ID. Repeat to select several.",
+    )
+
     return parser.parse_args()
 
 
@@ -466,6 +532,12 @@ def main() -> int:
     )
 
     cases = load_cases(cases_path)
+
+    if args.case:
+        cases = [case for case in cases if case.get("id") in args.case]
+
+        if not cases:
+            raise ValueError("No evaluation case matches --case")
 
     chroma_client = chromadb.PersistentClient(
         path=str(settings.chroma_path),
@@ -494,6 +566,15 @@ def main() -> int:
         datetime.now(UTC).strftime("model-eval-%Y%m%dT%H%M%SZ") + f"-{uuid4().hex[:8]}"
     )
 
+    # Hash before the run so later edits cannot mislabel the results.
+    prompt_directory = REPO_ROOT / "app" / "prompts"
+    prompt_hashes = {
+        path.stem: sha256_path(path)[:16]
+        for path in sorted(prompt_directory.glob("*.py"))
+        if path.stem != "__init__"
+    }
+    manifest_path = REPO_ROOT / "data" / "sources.yml"
+
     results = [
         run_case(
             case=case,
@@ -506,9 +587,6 @@ def main() -> int:
     latencies = [int(result["latency_ms"]) for result in results]
     passed_count = sum(bool(result["automated_pass"]) for result in results)
 
-    prompt_path = REPO_ROOT / "app" / "prompts" / "architecture_review.py"
-    manifest_path = REPO_ROOT / "data" / "sources.yml"
-
     report = {
         "run_information": {
             "run_id": run_id,
@@ -519,16 +597,19 @@ def main() -> int:
             "collection_metadata": dict(collection.metadata or {}),
             "source_manifest_commit": git_manifest_commit(),
             "source_manifest_sha256": sha256_path(manifest_path),
-            "prompt_version_sha256": sha256_path(prompt_path)[:16],
+            "prompt_version_sha256": prompt_hashes,
             "output_schema_version_sha256": schema_version(),
             "configuration": {
                 "operating_system": platform.platform(),
                 "python_version": platform.python_version(),
                 "processor": platform.processor() or "unknown",
                 "max_distance": settings.secarch_max_distance,
-                "max_results": settings.max_results,
+                "evidence_per_check": settings.evidence_per_check,
                 "request_timeout_seconds": (settings.request_timeout_seconds),
                 "max_output_tokens": settings.max_output_tokens,
+                "model_context_tokens": settings.model_context_tokens,
+                "min_citation_similarity": settings.min_citation_similarity,
+                "workflow_timeout_seconds": settings.workflow_timeout_seconds,
             },
         },
         "summary": {
@@ -546,6 +627,19 @@ def main() -> int:
         json.dumps(report, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+
+    for result in results:
+        quality = result["quality"] or {}
+        found = len(quality.get("weaknesses_found", []))
+        planted = found + len(quality.get("weaknesses_missed", []))
+        print(
+            f"{result['case_id']}: "
+            f"{'pass' if result['automated_pass'] else 'FAIL'}, "
+            f"{quality.get('item_count', 0)} items, "
+            f"{found}/{planted} planted weaknesses, "
+            f"{result['latency_ms'] / 1000:.0f}s"
+            + (f", {result['error']['type']}" if result["error"] else "")
+        )
 
     print(f"Evaluation results: {output_path}")
     print(f"Automated checks: {passed_count}/{len(results)} passed")
