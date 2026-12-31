@@ -230,11 +230,18 @@ def run_threat_model(
             )
 
         try:
-            chunks = retrieval_service.search(
-                query=description,
+            purpose_chunks = retrieval_service.search(
+                query=request.purpose.strip(),
                 context=context,
                 top_k=settings.max_results,
             )
+
+            if purpose_chunks:
+                chunks = retrieval_service.search(
+                    query=description,
+                    context=context,
+                    top_k=settings.max_results,
+                )
         except httpx.TimeoutException as exc:
             raise ModelTimeoutError("Ollama embedding request timed out") from exc
 
