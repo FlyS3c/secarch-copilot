@@ -356,46 +356,43 @@ def confirm_matches(
     detected: dict[str, list[str]],
     deadline: float,
 ) -> dict[str, list[str]]:
-    """Drop matches where the statement does not actually say the condition."""
+    """Drop matches where the statement does not actually say the condition.
+
+    Each match gets its own question. When several were asked together, the
+    answer for one statement changed with the others in the list.
+    """
 
     checks = {check.check_id: check for _, check in ALL_CHECKS}
-    pairs = [
-        (check_id, statement)
-        for check_id, statements in detected.items()
-        for statement in dict.fromkeys(statements)
-        if has_required_terms(checks[check_id], statement)
-    ]
-
-    if not pairs:
-        return {}
-
-    keys = [f"C{number}" for number in range(1, len(pairs) + 1)]
     schema = {
         "type": "object",
         "properties": {
-            key: {"type": "string", "enum": ["stated", "not stated"]} for key in keys
+            "answer": {"type": "string", "enum": ["stated", "not stated"]},
         },
-        "required": keys,
+        "required": ["answer"],
     }
-    content = call_model(
-        build_confirmation_prompt(
-            [(statement, checks[check_id].condition) for check_id, statement in pairs]
-        ),
-        schema,
-        deadline,
-    )
-    answers = TypeAdapter(dict[str, Literal["stated", "not stated"]]).validate_json(
-        content
-    )
-
-    if set(answers) != set(keys):
-        raise ValueError("The model did not answer every claim")
-
     confirmed: dict[str, list[str]] = {}
 
-    for key, (check_id, statement) in zip(keys, pairs, strict=True):
-        if answers[key] == "stated":
-            confirmed.setdefault(check_id, []).append(statement)
+    for check_id, statements in detected.items():
+        check = checks[check_id]
+
+        for statement in dict.fromkeys(statements):
+            if not has_required_terms(check, statement):
+                continue
+
+            content = call_model(
+                build_confirmation_prompt(statement, check.condition),
+                schema,
+                deadline,
+            )
+            reply = TypeAdapter(
+                dict[Literal["answer"], Literal["stated", "not stated"]]
+            ).validate_json(content)
+
+            if "answer" not in reply:
+                raise ValueError("The model did not answer the claim")
+
+            if reply["answer"] == "stated":
+                confirmed.setdefault(check_id, []).append(statement)
 
     return confirmed
 

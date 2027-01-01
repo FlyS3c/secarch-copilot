@@ -1,0 +1,32 @@
+{"label": "Identity", "statement": "Warehouse clerk (signs in with a PIN)", "expected": ["weak-sign-in"]}
+{"label": "Identity", "statement": "Partner user (username and password, no second factor)", "expected": ["weak-sign-in"]}
+{"label": "Identity", "statement": "Help desk login used by the whole team", "expected": ["shared-account"]}
+{"label": "Identity", "statement": "Night shift operators (generic login)", "expected": ["shared-account"]}
+{"label": "Identity", "statement": "Developer (owner rights on every production resource)", "expected": ["excess-privilege"]}
+{"label": "Identity", "statement": "Former contractors (logins never disabled)", "expected": ["stale-account"]}
+{"label": "Identity", "statement": "Billing service (API key unchanged for three years)", "expected": ["static-credential"]}
+{"label": "Component", "statement": "Deployment script with the database password in it", "expected": ["embedded-credential"]}
+{"label": "Integration", "statement": "Payment provider (secret key kept in the source repository)", "expected": ["embedded-credential"]}
+{"label": "Network boundary", "statement": "Database port open to the internet", "expected": ["exposed-admin"]}
+{"label": "Network boundary", "statement": "Office, production, and guest devices on the same network", "expected": ["flat-network"]}
+{"label": "Integration", "statement": "Supplier feed over plain HTTP", "expected": ["unencrypted-connection"]}
+{"label": "Component", "statement": "Storage bucket that anyone with the link can read", "expected": ["public-storage"]}
+{"label": "Component", "statement": "Windows Server 2012 host (end of life)", "expected": ["unsupported-component"]}
+{"label": "Component", "statement": "Chatbot that answers customer questions", "expected": ["ai-untrusted-input"]}
+{"label": "Integration", "statement": "Hosted generative AI API", "expected": ["ai-external-provider"]}
+{"label": "Identity", "statement": "Nurse (single sign-on with hardware security key)", "expected": []}
+{"label": "Identity", "statement": "Customer (password and mandatory MFA)", "expected": []}
+{"label": "Identity", "statement": "Engineer (temporary elevated access, approved and logged)", "expected": []}
+{"label": "Identity", "statement": "Auditor (read-only access to all reports)", "expected": []}
+{"label": "Identity", "statement": "Build service (tokens expire after 15 minutes)", "expected": []}
+{"label": "Identity", "statement": "Contractor (account disabled on the last working day)", "expected": []}
+{"label": "Identity", "statement": "Reporting job (managed identity, no stored credentials)", "expected": []}
+{"label": "Identity", "statement": "Operators (individual named accounts, no shared logins)", "expected": []}
+{"label": "Integration", "statement": "Payment provider (keys rotated every 30 days from a secrets manager)", "expected": []}
+{"label": "Component", "statement": "Database server (vendor supported, patched monthly)", "expected": []}
+{"label": "Component", "statement": "Configuration service (secrets kept in a vault)", "expected": []}
+{"label": "Component", "statement": "Object storage with public access blocked", "expected": []}
+{"label": "Component", "statement": "Admin console reachable only through the private network", "expected": []}
+{"label": "Network boundary", "statement": "Internet to public marketing website over HTTPS", "expected": []}
+{"label": "Network boundary", "statement": "Separate network segments for web, application, and data tiers", "expected": []}
+{"label": "Integration", "statement": "Partner file transfer over SFTP", "expected": []}

@@ -1,5 +1,30 @@
 # SecArch Copilot Evaluation Report
 
+## Correction: false alarms (2027-01-01)
+
+The 2026-12-31 results below reported no findings for the hardened portal. That did not hold up. Two later runs of the same merged code through the API each reported one false high-severity finding. They flagged "just-in-time access with approval", which is a good control. A separate detection run accepted "short-lived tokens" as a long-lived credential.
+
+**Cause.** The first step proposes too many matches, and the confirmation step asked about all of them in one prompt. Its answer for one statement could change with the others in the list. Only 5 of the 13 checks also had word rules.
+
+**Fix.** Every check now has word rules, and each match is confirmed on its own.
+
+| Test | Before the fix | After the fix |
+|---|---|---|
+| 32 single statements: weaknesses found | 14 of 16 (1 run) | 15 of 16 (3 runs, same result) |
+| 32 single statements: false alarms | 2 (1 run) | 0 (3 runs) |
+| Four scenarios, detection only: planted weaknesses | Not run | 19 of 19 (3 runs) |
+| Four scenarios, detection only: false alarms | Not run | 0 (3 runs) |
+| Full evaluation | 8 of 8 cases | 8 of 8 cases, 19 of 19 weaknesses, slowest case 376 s |
+
+Full evaluation: `model-eval-20270101T144840Z-6a7c206c`. The single statements are in `eval/detection_cases.jsonl` and run with `scripts/check_detection.py`.
+
+**Limits**
+
+- The single statements are no longer unseen. The first run found 14 of 16, and one check was then reworded so that it recognizes a chatbot. A shared-account word was also added before the first run because the rules would have dropped one statement.
+- The remaining miss is a secret key kept in a source repository.
+- Word rules can drop a real weakness that is described in unusual words. It is then not reported anywhere in the result.
+- All findings are still rated high, and no qualified reviewer has scored the citations.
+
 ## Update: check-based analysis (2026-12-31)
 
 **The production decision is still NO-GO.** The sections below describe the September design and are kept as history. This update covers the design in [ADR-003](adr/ADR-003-check-based-analysis.md) with `qwen3:8b`.
