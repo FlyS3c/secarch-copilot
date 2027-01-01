@@ -37,7 +37,7 @@ Overall: use professional judgment and explain the result.
 ## Residual risks
 - Prompt injection cannot be eliminated solely with prompting.
 - A local user with file-system access can tamper with runtime data.
-- Small models may miss context or produce incorrect severity judgments.
+- Small models may miss context or produce incorrect risk statements. Severity is set by fixed rules, not by the model.
 
 ## Review triggers
 Revisit this model when adding users, network exposure, new data classes, cloud services, write-capable tools, or a new model/adapter.

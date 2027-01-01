@@ -2,8 +2,8 @@
 
 Step 1 classifies the supplied statements against fixed checks. Step 2 confirms
 each match, because models over-report. Step 3 makes one call per confirmed check.
-Code, not the model, decides which checks run, which evidence is searched, and which
-citation is attached.
+Code, not the model, decides which checks run, which evidence is searched, which
+citation is attached, and how severe a finding is.
 """
 
 import logging
@@ -20,6 +20,7 @@ import httpx
 import ollama
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
+from app.analysis.severity import SeverityRating, rate_severity
 from app.analysis.topics import ALL_CHECKS, TOPICS, SecurityCheck, SecurityTopic
 from app.core.auth import UserContext
 from app.core.settings import settings
@@ -87,7 +88,6 @@ class DraftFinding(BaseModel):
 
     weakness: str = Field(min_length=10, max_length=600)
     impact: str = Field(min_length=10, max_length=600)
-    severity: Literal["low", "medium", "high"]
     recommendation: str = Field(min_length=20, max_length=1300)
 
 
@@ -99,7 +99,7 @@ class VerifiedFinding:
     check: SecurityCheck
     system_items: tuple[str, ...]
     risk: str
-    severity: Literal["low", "medium", "high"]
+    severity: SeverityRating
     recommendation: str
     citation: Citation
 
@@ -461,6 +461,7 @@ def write_finding(
     check: SecurityCheck,
     affected: Sequence[str],
     description: str,
+    data_classes: Sequence[str],
     chunks: Sequence[RetrievedChunk],
     deadline: float,
     embed: EmbedFunction,
@@ -493,7 +494,7 @@ def write_finding(
         check=check,
         system_items=tuple(affected),
         risk=f"{draft.weakness.strip()} {draft.impact.strip()}",
-        severity=draft.severity,
+        severity=rate_severity(check, affected, data_classes),
         recommendation=draft.recommendation.strip(),
         citation=citation,
     )
@@ -585,7 +586,14 @@ def analyze_system(
 
                 result.chunks.update({chunk.chunk_id: chunk for chunk in chunks})
                 finding = write_finding(
-                    topic, check, affected, description, chunks, deadline, embed
+                    topic,
+                    check,
+                    affected,
+                    description,
+                    request.data_classes,
+                    chunks,
+                    deadline,
+                    embed,
                 )
             except httpx.TimeoutException:
                 logger.warning("finding_timeout check=%s", check.check_id)
@@ -602,8 +610,7 @@ def analyze_system(
 
             result.findings.append(finding)
 
-    severity_order = {"high": 0, "medium": 1, "low": 2}
-    result.findings.sort(key=lambda finding: severity_order[finding.severity])
+    result.findings.sort(key=lambda finding: finding.severity.score, reverse=True)
     detected_topics = {topic.title for topic, check in ALL_CHECKS if check.check_id in detected}
     result.questions = [
         topic.open_question for topic in TOPICS if topic.title not in detected_topics

@@ -48,7 +48,8 @@ def run_architecture_review(
                     topic=finding.topic.title,
                     affected_items=list(finding.system_items),
                     risk=finding.risk,
-                    severity=finding.severity,
+                    severity=finding.severity.level,
+                    severity_reason=finding.severity.reason,
                     recommendation=finding.recommendation,
                     citations=[finding.citation],
                 )
