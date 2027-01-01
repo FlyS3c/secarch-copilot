@@ -210,3 +210,63 @@ Immediate reconsideration triggers:
 - [PYSEC-2026-3813](https://osv.dev/vulnerability/PYSEC-2026-3813)
 - [PYSEC-2026-3814](https://osv.dev/vulnerability/PYSEC-2026-3814)
 - [PYSEC-2026-3815](https://osv.dev/vulnerability/PYSEC-2026-3815)
+
+## 2027-01-01 review
+
+**Status: draft. The maintainer has not yet made a decision.** Until then, the
+current exceptions still expire on 2027-01-11.
+
+| Field | Value |
+|---|---|
+| Review date | 2027-01-01 |
+| Current deadline | 2027-01-11 |
+| Overdue | No |
+| Owner | Project maintainer |
+| ChromaDB | `1.5.9`, still the latest release (2026-05-05) |
+| orjson | `3.13.0`, still the latest release (2026-10-07) |
+| Decision | Pending |
+
+### Findings
+
+- PyPI and GitHub list no newer release of either package. GitHub lists no
+  fixed version for any of the eight advisories.
+- `pip-audit` reports the same eight advisories in all four lockfiles, and
+  nothing else. With the CI exceptions applied, it reports nothing.
+- `pypdf` was updated to `7.3.1` in all lockfiles in pull request #7 and needs
+  no exception.
+
+### Does the application reach the vulnerable code?
+
+| Advisories | Vulnerable code | Reached by this application? |
+|---|---|---|
+| Four ChromaDB advisories | ChromaDB HTTP server and its authorization | No. The code uses only `PersistentClient`. The server module was not loaded in the trace below. |
+| Four orjson advisories | `orjson.loads()` and `orjson.dumps()` | Not seen. No call was made in the trace below, and the application code does not use `orjson`. |
+
+The trace counted `orjson` calls while the application was loaded and an
+embedded collection was created, written, queried, read and deleted. ChromaDB
+is the only runtime package that requires `orjson`. In the installed version,
+its calls are in the ChromaDB HTTP server and HTTP client modules.
+
+Limits: the trace ran on Windows with Python 3.14 and covered only those
+operations. It does not prove that the code can never be reached. Both packages
+stay installed and vulnerable, so these findings are not false positives.
+
+### Checks run
+
+- 126 tests passed, including the 3 indexer and retrieval authorization tests.
+- No `HttpClient`, `CloudClient`, `trust_remote_code` or `orjson` use was found
+  in `app` or `scripts`.
+- The container still runs as the non-root `secarch` user.
+
+### Options for the maintainer
+
+1. **Renew for 30 days, to 2027-01-31 (recommended).** Same scope: controlled
+   local demonstrations with public or synthetic data. Production,
+   internet-facing and multi-user use stay prohibited.
+2. **Let the exceptions expire** and stop using the application until fixes
+   are released.
+3. **Replace ChromaDB.** This would also remove `orjson` from the runtime
+   dependencies. It is the lasting solution if no fix is released.
+
+If the exceptions are renewed, update the expiry date in this section, in
+`.github/workflows/quality.yml` and in `docs/production-readiness.md`.
