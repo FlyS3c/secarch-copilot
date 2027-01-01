@@ -80,7 +80,7 @@ The current evaluation decision is intentionally mixed rather than presented as 
 | Measure | Result (2027-01-01, `qwen3:8b`) |
 | --- | --- |
 | Deterministic tests | 132 passed, 0 failed |
-| Application coverage | 86% |
+| Application coverage | 83%, including branches |
 | Ruff, strict Mypy    | Passed |
 | Model-dependent cases | 8 of 8 passed |
 | Planted weaknesses found | 19 of 19 (previous design: 1 of 19) |
