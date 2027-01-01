@@ -1,7 +1,8 @@
 "use strict";
 
 const API_BASE_URL = "http://127.0.0.1:8000";
-const FRONTEND_TIMEOUT_MS = 190000;
+// Slightly longer than the API's default 15-minute workflow limit.
+const FRONTEND_TIMEOUT_MS = 960000;
 
 const form = document.querySelector("#review-form");
 const workflowInput = document.querySelector("#workflow");
@@ -99,6 +100,14 @@ function addCitations(container, citationsValue) {
         item.textContent =
             `${citation.source_id} | ${citation.chunk_id} | ` +
             `${citation.page_or_section}`;
+
+        if (citation.excerpt) {
+            const excerpt = document.createElement("blockquote");
+            excerpt.className = "citation-excerpt";
+            excerpt.textContent = `${citation.excerpt}…`;
+            item.appendChild(excerpt);
+        }
+
         citationList.appendChild(item);
     }
 
@@ -134,6 +143,12 @@ function renderFindings(findings) {
             finding.severity
         );
 
+        addLabeledParagraph(card, "Topic", finding.topic);
+        addLabeledParagraph(
+            card,
+            "Based on",
+            (finding.affected_items || []).join("; ")
+        );
         addLabeledParagraph(card, "Risk", finding.risk);
         addLabeledParagraph(
             card,
@@ -196,7 +211,7 @@ function renderThreats(threats) {
 
         addLabeledParagraph(
             card,
-            "Affected assets",
+            "Based on",
             affectedAssets
         );
 
@@ -361,7 +376,8 @@ form.addEventListener("submit", async (event) => {
 
     setStatus(
         `Generating the ${workflowLabel}. ` +
-        "This may take up to 180 seconds."
+        "This takes several minutes on a computer without a GPU. " +
+        "Keep this page open."
     );
 
     const controller = new AbortController();

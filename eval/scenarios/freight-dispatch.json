@@ -1,0 +1,32 @@
+{
+  "system_name": "Northwind Freight Dispatch",
+  "purpose": "Allow fictional dispatchers and contract drivers to authenticate to a cloud application that assigns deliveries, stores customer addresses, and exchanges shipment data with partner companies.",
+  "components": [
+    "Dispatcher web application",
+    "Driver mobile API",
+    "Order database",
+    "Nightly partner file export job",
+    "Legacy reporting server (vendor support ended)"
+  ],
+  "data_classes": [
+    "Fictional customer names and addresses",
+    "Driver identity documents",
+    "Shipment records"
+  ],
+  "identities": [
+    "Dispatcher (username and password only)",
+    "Contract driver (account stays active after contract ends)",
+    "Database administrator (standing full access)",
+    "Export job (credentials embedded in script)"
+  ],
+  "integrations": [
+    "Partner company file server over unencrypted FTP",
+    "Mapping service"
+  ],
+  "network_boundaries": [
+    "Internet to dispatcher web application",
+    "Internet to driver mobile API",
+    "All servers share one flat internal network",
+    "Export job to partner file server"
+  ]
+}

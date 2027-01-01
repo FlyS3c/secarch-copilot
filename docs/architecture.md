@@ -14,11 +14,15 @@ A local, read-only security copilot produces cited drafts. The language model is
 ## Data flow
 1. User submits a sanitized system description.
 2. API obtains tenant, role, and clearance from authenticated local configuration, not from the request body.
-3. Retrieval service applies tenant, allowed_roles, classification_rank, and approved filters.
-4. Chroma ranks only eligible chunks.
-5. Prompt builder labels retrieved chunks as untrusted reference data.
-6. Ollama returns JSON constrained by a schema.
-7. Pydantic validates the result before the UI escapes and displays it.
+3. The model classifies each supplied statement against fixed security checks, then confirms each match.
+4. For each confirmed check, the retrieval service applies tenant, allowed_roles, classification_rank, and approved filters.
+5. Chroma ranks only eligible chunks.
+6. Prompt builder labels retrieved chunks as untrusted reference data.
+7. Ollama returns one finding as JSON constrained by a schema.
+8. The application validates the finding, attaches the closest retrieved passage as the citation, and withholds findings that fail.
+9. The UI escapes and displays the result, including anything that was not covered.
+
+See [ADR-003](adr/ADR-003-check-based-analysis.md).
 
 ## Trust boundaries
 - User to API

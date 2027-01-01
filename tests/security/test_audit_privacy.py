@@ -10,7 +10,6 @@ from app.models.requests import (
     ArchitectureReviewRequest,
     ThreatModelRequest,
 )
-from app.models.responses import ArchitectureReview, ThreatModel
 from app.workflows.architecture_review import (
     run_architecture_review,
 )
@@ -53,7 +52,7 @@ def architecture_request() -> ArchitectureReviewRequest:
         ),
         components=["Local web application", "Local API"],
         data_classes=["Synthetic test data"],
-        identities=["Fictional user"],
+        identities=["Fictional user (password only)"],
         integrations=[],
         network_boundaries=["Browser to local API"],
     )
@@ -67,7 +66,7 @@ def threat_model_request() -> ThreatModelRequest:
         ),
         components=["Local web application", "Local API"],
         data_classes=["Synthetic test data"],
-        identities=["Fictional user"],
+        identities=["Fictional user (password only)"],
         integrations=[],
         network_boundaries=["Browser to local API"],
         data_flows=["Browser sends synthetic data to local API"],
@@ -106,25 +105,9 @@ def assert_metadata_only_log(
 
 
 def test_architecture_review_audit_omits_sensitive_text(
-    monkeypatch,
+    fake_model,
     tmp_path,
 ) -> None:
-    def fake_generate_review(**kwargs):
-        del kwargs
-
-        return ArchitectureReview(
-            summary="Synthetic review completed.",
-            assumptions=[],
-            missing_information=[],
-            findings=[],
-            limitations=["Human review is required."],
-        )
-
-    monkeypatch.setattr(
-        "app.workflows.architecture_review.generate_review",
-        fake_generate_review,
-    )
-
     log_path = tmp_path / "architecture-audit.jsonl"
 
     run_architecture_review(
@@ -135,6 +118,8 @@ def test_architecture_review_audit_omits_sensitive_text(
         audit_log_path=log_path,
     )
 
+    # The sensitive text did reach the model, so its absence below is meaningful.
+    assert CANARY in fake_model.prompts["write"][0]
     assert_metadata_only_log(
         log_path,
         "architecture_review",
@@ -142,28 +127,9 @@ def test_architecture_review_audit_omits_sensitive_text(
 
 
 def test_threat_model_audit_omits_sensitive_text(
-    monkeypatch,
+    fake_model,
     tmp_path,
 ) -> None:
-    def fake_generate_threat_model(**kwargs):
-        del kwargs
-
-        return ThreatModel(
-            summary="Synthetic threat model completed.",
-            assumptions=[],
-            missing_information=[],
-            assets=["Synthetic asset"],
-            trust_boundaries=["Browser to local API"],
-            threats=[],
-            residual_risk_questions=["What additional validation is required?"],
-            limitations=["Human review is required."],
-        )
-
-    monkeypatch.setattr(
-        "app.workflows.threat_model.generate_threat_model",
-        fake_generate_threat_model,
-    )
-
     log_path = tmp_path / "threat-model-audit.jsonl"
 
     run_threat_model(
@@ -174,6 +140,8 @@ def test_threat_model_audit_omits_sensitive_text(
         audit_log_path=log_path,
     )
 
+    # The sensitive text did reach the model, so its absence below is meaningful.
+    assert CANARY in fake_model.prompts["write"][0]
     assert_metadata_only_log(
         log_path,
         "threat_model",

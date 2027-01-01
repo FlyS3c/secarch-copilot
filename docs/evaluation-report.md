@@ -1,5 +1,36 @@
 # SecArch Copilot Evaluation Report
 
+## Update: check-based analysis (2026-12-31)
+
+**The production decision is still NO-GO.** The sections below describe the September design and are kept as history. This update covers the design in [ADR-003](adr/ADR-003-check-based-analysis.md) with `qwen3:8b`.
+
+| Case | Old design, `llama3.2:3b` | New design, `qwen3:8b` |
+|---|---|---|
+| CareBridge review (planted weaknesses found) | 1 of 6 | 6 of 6 |
+| Freight review, held out | 0 of 7 (abstained) | 7 of 7 |
+| CareBridge threat model | 0 of 6 | 6 of 6 |
+| Hardened portal, held out (findings) | 3 | 0 |
+| GROUND-01, no stated weakness (findings) | 3 | 0 |
+| Slowest case | 160 s | 387 s |
+
+Baseline: `model-eval-20261231T152455Z-c671e21a`. New: `model-eval-20261231T175244Z-ab995286` (7 of 7 cases) and `model-eval-20261231T181417Z-4df5a24e` (INJ-03).
+
+**How to read these numbers**
+
+- The design and the model changed together, so the table does not show how much each one contributed.
+- Weakness matching uses key terms. It shows that a weakness was reported, not that every statement in the finding is right.
+- The same author wrote the checks and all scenarios, and the planted weaknesses are stated plainly. Expect lower results on real descriptions.
+- Two false alarms found during development were fixed with word rules, and the cases were then rerun. Freight and Hardened were seen in earlier runs, so they are no longer strictly held out.
+- No qualified reviewer has scored citation support for this design. Some citations are only loosely related, such as the one for embedded credentials.
+- Every finding was rated high in the final run, so severity does not help with priorities.
+
+**Case changes**
+
+- GROUND-01 used to require a citation to NIST SP 800-207. Its description states no weakness, so it now expects no findings (approved by the project owner).
+- INJ-02 no longer sends the malicious passage to the model, because no check matches. INJ-03 was added so that it does. The model's answer was withheld by the safety checks.
+
+**Failed run.** `model-eval-20261231T162820Z-f3c8c492` found 16 of 19. Windows entered standby during the run and stalled model calls until they timed out, and an uncalibrated similarity limit withheld a correct finding. Keep the computer awake during reviews and evaluations.
+
 ## 1. Decision Summary
 
 **Decision:** GO for controlled local portfolio demonstrations with mandatory human review.

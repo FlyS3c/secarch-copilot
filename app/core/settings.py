@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     secarch_data_root: Path
 
     ollama_host: str = "http://127.0.0.1:11434"
-    generation_model: str = "llama3.2:3b"
+    generation_model: str = "qwen3:8b"
     embedding_model: str = "embeddinggemma"
 
     secarch_tenant: str = "portfolio-demo"
@@ -30,11 +30,31 @@ class Settings(BaseSettings):
     secarch_max_distance: float = Field(gt=0)
 
     max_input_chars: int = Field(default=12000, ge=100, le=50000)
-    max_results: int = Field(default=4, ge=1, le=8)
+    # Passages given to the model for each finding. More is slower.
+    evidence_per_check: int = Field(default=2, ge=1, le=8)
     request_timeout_seconds: int = Field(
         default=180,
         ge=5,
         le=180,
+    )
+
+    # One request makes a model call per security topic. Topics that do not
+    # start before this limit are reported as not covered.
+    workflow_timeout_seconds: int = Field(
+        default=900,
+        ge=30,
+        le=3_600,
+    )
+    model_context_tokens: int = Field(
+        default=8_192,
+        ge=2_048,
+        le=131_072,
+    )
+    # Applies only to passages without the key terms of a check.
+    min_citation_similarity: float = Field(
+        default=0.45,
+        ge=0,
+        le=1,
     )
 
     max_request_body_bytes: int = Field(

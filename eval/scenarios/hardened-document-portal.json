@@ -1,0 +1,26 @@
+{
+  "system_name": "Fictional Policy Document Portal",
+  "purpose": "Allow fictional employees to authenticate to an internal cloud web application and read approved, public company policy documents using zero trust access controls.",
+  "components": [
+    "Internal web application behind an identity-aware proxy",
+    "Read-only document API",
+    "Encrypted object storage with public access blocked",
+    "Central security log platform with alerting"
+  ],
+  "data_classes": [
+    "Public policy documents"
+  ],
+  "identities": [
+    "Employee (single sign-on with phishing-resistant MFA)",
+    "Content editor (just-in-time access with approval)",
+    "API workload identity (short-lived tokens, read-only scope)"
+  ],
+  "integrations": [
+    "Corporate identity provider with automated joiner and leaver processing"
+  ],
+  "network_boundaries": [
+    "Managed device to identity-aware proxy over TLS 1.3",
+    "Proxy to application over mutual TLS",
+    "API to storage over a private endpoint with default-deny rules"
+  ]
+}
