@@ -62,7 +62,7 @@ jobs:
 
       - name: Dependency audit
         # Temporary exceptions are documented in
-        # docs/dependency-risk-register.md and expire on 2027-01-11.
+        # docs/dependency-risk-register.md and expire on 2027-01-31.
         run: |
           python -m pip_audit \
             --requirement requirements-linux.txt \
