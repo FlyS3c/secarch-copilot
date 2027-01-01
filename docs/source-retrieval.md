@@ -17,6 +17,7 @@ Only records marked `approved: true` in `data/sources.yml` may be parsed, chunke
 | NIST SP 800-207                             | [NIST publication](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf)                                               | `raw/nist/NIST.SP.800-207.pdf`                       | NIST publication terms |
 | OWASP GenAI LLM Top 10 2026                 | [OWASP project page](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)                                                         | `raw/owasp/OWASP-GenAI-LLM-Top-10-2026-v1.0.pdf`     | CC BY-SA 4.0           |
 | OWASP Secure Cloud Architecture Cheat Sheet | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Secure_Cloud_Architecture_Cheat_Sheet.md) | `raw/owasp/Secure_Cloud_Architecture_Cheat_Sheet.md` | CC BY-SA 4.0           |
+| OWASP Threat Modeling Cheat Sheet | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Threat_Modeling_Cheat_Sheet.md) | `raw/owasp/Threat_Modeling_Cheat_Sheet.md` | CC BY-SA 4.0 |
 
 The authoritative versions, retrieval dates, expected hashes, approval metadata, roles, and classifications are recorded in `data/sources.yml`.
 
@@ -36,6 +37,7 @@ $Sources = [ordered]@{
   "raw\nist\NIST.CSWP.29.pdf" = "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf"
   "raw\nist\NIST.SP.800-160v1r1.pdf" = "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-160v1r1.pdf"
   "raw\nist\NIST.SP.800-207.pdf" = "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf"
+  "raw\owasp\Threat_Modeling_Cheat_Sheet.md" = "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Threat_Modeling_Cheat_Sheet.md"
   "raw\owasp\Secure_Cloud_Architecture_Cheat_Sheet.md" = "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Secure_Cloud_Architecture_Cheat_Sheet.md"
 }
 
@@ -85,6 +87,26 @@ uv run python .\scripts\ingest.py `
 ```
 
 Test the new collection before setting it as `SECARCH_ACTIVE_COLLECTION` in `.env`.
+
+## Proposed sources
+
+These records are marked `approved: false`, so ingestion skips them. To approve one, review the file, then set `approved: true`, `approved_by` and `approved_at` in `data/sources.yml`. When approving a replacement, also set the old record to `approved: false`, so that two versions of one document are never used together.
+
+| Source ID | Purpose | Retrieval location | Local path under `SECARCH_DATA_ROOT` | License or terms |
+| --- | --- | --- | --- | --- |
+| `nist-sp-800-228-upd1` | Proposed for API protection and authorization. | [NIST publication](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-228-upd1.pdf) | `raw/nist/NIST.SP.800-228-upd1.pdf` | NIST publication terms |
+| `nist-sp-800-63b-4` | Proposed for sign-in strength and authenticator rules. | [NIST publication](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf) | `raw/nist/NIST.SP.800-63B-4.pdf` | NIST publication terms |
+| `nist-sp-800-34r1` | Proposed for backup, recovery and contingency planning. | [NIST publication](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf) | `raw/nist/NIST.SP.800-34r1.pdf` | NIST publication terms |
+| `owasp-authorization-cheat-sheet` | Proposed for permission checks in applications and APIs. | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Authorization_Cheat_Sheet.md) | `raw/owasp/2027-01-01/Authorization_Cheat_Sheet.md` | CC BY-SA 4.0 |
+| `owasp-transport-layer-security-cheat-sheet` | Proposed for encrypted connections and certificates. | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Transport_Layer_Security_Cheat_Sheet.md) | `raw/owasp/2027-01-01/Transport_Layer_Security_Cheat_Sheet.md` | CC BY-SA 4.0 |
+| `owasp-secrets-management-cheat-sheet` | Proposed for storing and rotating secrets. | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Secrets_Management_Cheat_Sheet.md) | `raw/owasp/2027-01-01/Secrets_Management_Cheat_Sheet.md` | CC BY-SA 4.0 |
+| `owasp-multi-tenant-security-cheat-sheet` | Proposed for separating customers in a shared system. | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.md) | `raw/owasp/2027-01-01/Multi_Tenant_Security_Cheat_Sheet.md` | CC BY-SA 4.0 |
+| `owasp-logging-cheat-sheet` | Proposed for security events and log protection. | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Logging_Cheat_Sheet.md) | `raw/owasp/2027-01-01/Logging_Cheat_Sheet.md` | CC BY-SA 4.0 |
+| `owasp-authentication-cheat-sheet-2027-01-01` | Proposed replacement for owasp-authentication-cheat-sheet. Set the old record to approved: false when approving this one. | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Authentication_Cheat_Sheet.md) | `raw/owasp/2027-01-01/Authentication_Cheat_Sheet.md` | CC BY-SA 4.0 |
+| `owasp-secure-cloud-architecture-cheat-sheet-2027-01-01` | Proposed replacement for owasp-secure-cloud-architecture-cheat-sheet. Set the old record to approved: false when approving this one. | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Secure_Cloud_Architecture_Cheat_Sheet.md) | `raw/owasp/2027-01-01/Secure_Cloud_Architecture_Cheat_Sheet.md` | CC BY-SA 4.0 |
+| `owasp-threat-modeling-cheat-sheet-2027-01-01` | Proposed replacement for owasp-threat-modeling-cheat-sheet. Set the old record to approved: false when approving this one. | [OWASP GitHub source](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Threat_Modeling_Cheat_Sheet.md) | `raw/owasp/2027-01-01/Threat_Modeling_Cheat_Sheet.md` | CC BY-SA 4.0 |
+
+OWASP links point to one fixed commit, so the download keeps matching the recorded hash.
 
 ## Restricted reference records
 

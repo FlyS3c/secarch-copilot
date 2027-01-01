@@ -195,6 +195,223 @@ sources:
     approved_at: 2026-09-05
     notes: "Reviewed as authoritative public guidance for application decomposition, threat identification, mitigation, and validation."
 
+  - source_id: nist-sp-800-228-upd1
+    title: "Guidelines for API Protection for Cloud-Native Systems"
+    publisher: "National Institute of Standards and Technology"
+    version: "NIST SP 800-228, includes updates as of March 13, 2026"
+    official_url: "https://csrc.nist.gov/pubs/sp/800/228/upd1/final"
+    retrieval_url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-228-upd1.pdf"
+    license_name: "NIST publication terms"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/nist/NIST.SP.800-228-upd1.pdf"
+    file_type: "pdf"
+    sha256: "07e5fa58363891d21eb37af8aa2330f35710570fe946ceafe250273f6bb89943"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed for API protection and authorization."
+
+  - source_id: nist-sp-800-63b-4
+    title: "Digital Identity Guidelines: Authentication and Authenticator Management"
+    publisher: "National Institute of Standards and Technology"
+    version: "NIST SP 800-63B-4, July 2025"
+    official_url: "https://csrc.nist.gov/pubs/sp/800/63/b/4/final"
+    retrieval_url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63B-4.pdf"
+    license_name: "NIST publication terms"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/nist/NIST.SP.800-63B-4.pdf"
+    file_type: "pdf"
+    sha256: "d9ab89576b5ae2cfb3ba37781110788dea27a85a5079496dbfc1a79834670afd"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed for sign-in strength and authenticator rules."
+
+  - source_id: nist-sp-800-34r1
+    title: "Contingency Planning Guide for Federal Information Systems"
+    publisher: "National Institute of Standards and Technology"
+    version: "NIST SP 800-34 Revision 1, updated November 11, 2010"
+    official_url: "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final"
+    retrieval_url: "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf"
+    license_name: "NIST publication terms"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/nist/NIST.SP.800-34r1.pdf"
+    file_type: "pdf"
+    sha256: "476f04d4c60b0770c1ac8b2720551972074ce78e936a3e7a535048416111d0df"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed for backup, recovery and contingency planning."
+
+  - source_id: owasp-authorization-cheat-sheet
+    title: "OWASP Authorization Cheat Sheet"
+    publisher: "OWASP Foundation"
+    version: "commit eb2c125e972b, retrieved on 2027-01-01"
+    official_url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+    retrieval_url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Authorization_Cheat_Sheet.md"
+    license_name: "CC-BY-SA-4.0"
+    license_url: "https://github.com/OWASP/CheatSheetSeries/blob/master/LICENSE.md"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/owasp/2027-01-01/Authorization_Cheat_Sheet.md"
+    file_type: "markdown"
+    sha256: "c62e4740261fb026be4d1f7ab87698b970e3ea1522c2e9c6f624018e79b2ed6d"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed for permission checks in applications and APIs."
+
+  - source_id: owasp-transport-layer-security-cheat-sheet
+    title: "OWASP Transport Layer Security Cheat Sheet"
+    publisher: "OWASP Foundation"
+    version: "commit eb2c125e972b, retrieved on 2027-01-01"
+    official_url: "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+    retrieval_url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Transport_Layer_Security_Cheat_Sheet.md"
+    license_name: "CC-BY-SA-4.0"
+    license_url: "https://github.com/OWASP/CheatSheetSeries/blob/master/LICENSE.md"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/owasp/2027-01-01/Transport_Layer_Security_Cheat_Sheet.md"
+    file_type: "markdown"
+    sha256: "afae24b9109030ba60838d530207d253cc2c22a63d819c02c80eebf6b3c44ad2"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed for encrypted connections and certificates."
+
+  - source_id: owasp-secrets-management-cheat-sheet
+    title: "OWASP Secrets Management Cheat Sheet"
+    publisher: "OWASP Foundation"
+    version: "commit eb2c125e972b, retrieved on 2027-01-01"
+    official_url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+    retrieval_url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Secrets_Management_Cheat_Sheet.md"
+    license_name: "CC-BY-SA-4.0"
+    license_url: "https://github.com/OWASP/CheatSheetSeries/blob/master/LICENSE.md"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/owasp/2027-01-01/Secrets_Management_Cheat_Sheet.md"
+    file_type: "markdown"
+    sha256: "37f30e586cb31d061c414ad8213694a6a392659a34b0aeb7168ba0ed714ed072"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed for storing and rotating secrets."
+
+  - source_id: owasp-multi-tenant-security-cheat-sheet
+    title: "OWASP Multi Tenant Security Cheat Sheet"
+    publisher: "OWASP Foundation"
+    version: "commit eb2c125e972b, retrieved on 2027-01-01"
+    official_url: "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+    retrieval_url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.md"
+    license_name: "CC-BY-SA-4.0"
+    license_url: "https://github.com/OWASP/CheatSheetSeries/blob/master/LICENSE.md"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/owasp/2027-01-01/Multi_Tenant_Security_Cheat_Sheet.md"
+    file_type: "markdown"
+    sha256: "ed7322778a3ff954e4667f05f9c1c4ba24657b326a3df6b591e04456e3bd458d"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed for separating customers in a shared system."
+
+  - source_id: owasp-logging-cheat-sheet
+    title: "OWASP Logging Cheat Sheet"
+    publisher: "OWASP Foundation"
+    version: "commit eb2c125e972b, retrieved on 2027-01-01"
+    official_url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+    retrieval_url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Logging_Cheat_Sheet.md"
+    license_name: "CC-BY-SA-4.0"
+    license_url: "https://github.com/OWASP/CheatSheetSeries/blob/master/LICENSE.md"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/owasp/2027-01-01/Logging_Cheat_Sheet.md"
+    file_type: "markdown"
+    sha256: "cd53952baf83183b50a546fe06c905a06f5f25b8852ca3c6a9966116bb9aa238"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed for security events and log protection."
+
+  - source_id: owasp-authentication-cheat-sheet-2027-01-01
+    title: "OWASP Authentication Cheat Sheet"
+    publisher: "OWASP Foundation"
+    version: "commit eb2c125e972b, retrieved on 2027-01-01"
+    official_url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+    retrieval_url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Authentication_Cheat_Sheet.md"
+    license_name: "CC-BY-SA-4.0"
+    license_url: "https://github.com/OWASP/CheatSheetSeries/blob/master/LICENSE.md"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/owasp/2027-01-01/Authentication_Cheat_Sheet.md"
+    file_type: "markdown"
+    sha256: "510dc73e3eb810f62dfe233668bf06f4a97a30da3a9b23a264f1f03dc4993749"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed replacement for owasp-authentication-cheat-sheet. Set the old record to approved: false when approving this one."
+
+  - source_id: owasp-secure-cloud-architecture-cheat-sheet-2027-01-01
+    title: "OWASP Secure Cloud Architecture Cheat Sheet"
+    publisher: "OWASP Foundation"
+    version: "commit eb2c125e972b, retrieved on 2027-01-01"
+    official_url: "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Cloud_Architecture_Cheat_Sheet.html"
+    retrieval_url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Secure_Cloud_Architecture_Cheat_Sheet.md"
+    license_name: "CC-BY-SA-4.0"
+    license_url: "https://github.com/OWASP/CheatSheetSeries/blob/master/LICENSE.md"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/owasp/2027-01-01/Secure_Cloud_Architecture_Cheat_Sheet.md"
+    file_type: "markdown"
+    sha256: "7a2f266dc9f37aed5c201c6823140e22741a32ea6da5bf5ea00be9c844ba4204"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed replacement for owasp-secure-cloud-architecture-cheat-sheet. Set the old record to approved: false when approving this one."
+
+  - source_id: owasp-threat-modeling-cheat-sheet-2027-01-01
+    title: "OWASP Threat Modeling Cheat Sheet"
+    publisher: "OWASP Foundation"
+    version: "commit eb2c125e972b, retrieved on 2027-01-01"
+    official_url: "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+    retrieval_url: "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/eb2c125e972b211f8eb5e2a4af18e6b0a0f068ab/cheatsheets/Threat_Modeling_Cheat_Sheet.md"
+    license_name: "CC-BY-SA-4.0"
+    license_url: "https://github.com/OWASP/CheatSheetSeries/blob/master/LICENSE.md"
+    retrieved_at: "2027-01-01"
+    local_relative_path: "raw/owasp/2027-01-01/Threat_Modeling_Cheat_Sheet.md"
+    file_type: "markdown"
+    sha256: "5102d1557d58fdc184e1cb07dbd796f063e8899318e7d83de5b6242cebf74233"
+    tenant: portfolio-demo
+    allowed_roles: [security-architect, security-engineer]
+    classification: "public"
+    approved: false
+    approved_by: null
+    approved_at: null
+    notes: "Proposed replacement for owasp-threat-modeling-cheat-sheet. Set the old record to approved: false when approving this one."
+
   - source_id: sabsa-r100-security-services-catalogue
     title: "SABSA Security Services Catalogue"
     publisher: "The SABSA Institute C.I.C."

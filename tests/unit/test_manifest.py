@@ -106,3 +106,11 @@ def test_tracked_manifest_keeps_every_source() -> None:
     assert "owasp-threat-modeling-cheat-sheet" in {
         source.source_id for source in manifest.sources if source.approved
     }
+
+
+def test_tracked_manifest_approves_one_version_per_document() -> None:
+    manifest = load_manifest(Path(__file__).resolve().parents[2] / "data" / "sources.yml")
+    approved = [source.official_url for source in manifest.sources if source.approved]
+
+    assert approved
+    assert len(approved) == len(set(approved))
