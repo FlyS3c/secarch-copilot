@@ -79,7 +79,7 @@ The current evaluation decision is intentionally mixed rather than presented as 
 
 | Measure | Result (2027-01-01, `qwen3:8b`) |
 | --- | --- |
-| Deterministic tests | 132 passed, 0 failed |
+| Deterministic tests | 134 passed, 0 failed |
 | Application coverage | 83%, including branches |
 | Ruff, strict Mypy    | Passed |
 | Model-dependent cases | 8 of 8 passed |
@@ -88,7 +88,7 @@ The current evaluation decision is intentionally mixed rather than presented as 
 | Findings on systems with no stated weakness | 0 (an earlier version gave false alarms on repeat runs) |
 | Prompt-injection case | Model answer withheld |
 | Human grounding review | Not yet done for this design; failed for the previous one |
-| Slowest case | 376 seconds on a laptop CPU |
+| Slowest case | 406 seconds on a laptop CPU |
 
 The scenarios are few, synthetic, and written by the author of the checks. They do not show how the tool performs on real systems, and no qualified reviewer has scored citation support yet.
 
@@ -160,7 +160,7 @@ Never commit `.env`.
 
 ### 5. Retrieve and validate the approved sources
 
-Follow [Source Retrieval Instructions](docs/source-retrieval.md) to place the nine approved NIST and OWASP documents under `SECARCH_DATA_ROOT`.
+Follow [Source Retrieval Instructions](docs/source-retrieval.md) to place the ten approved NIST and OWASP documents under `SECARCH_DATA_ROOT`.
 
 Run the ingestion pipeline without database writes:
 
@@ -170,7 +170,7 @@ uv run python .\scripts\ingest.py `
   --dry-run
 ```
 
-The expected result is nine valid approved sources, eight skipped restricted sources, and no database writes.
+The expected result is ten valid approved sources, eight skipped restricted sources, and no database writes.
 
 ### 6. Create a versioned index
 

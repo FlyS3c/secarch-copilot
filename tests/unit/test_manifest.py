@@ -84,3 +84,25 @@ def test_path_cannot_escape_data_root(tmp_path: Path) -> None:
     manifest = load_manifest(write_manifest(tmp_path / "sources.yml", source))
     with pytest.raises(ValueError, match="escapes"):
         manifest.sources[0].resolve_local_path(tmp_path)
+
+
+def test_records_that_run_together_are_rejected(tmp_path: Path) -> None:
+    """A missing dash must not silently hide the first source."""
+
+    first = yaml.safe_dump([valid_source()], sort_keys=False)
+    second = yaml.safe_dump([valid_source()], sort_keys=False).replace("- ", "  ", 1)
+    path = tmp_path / "sources.yml"
+    path.write_text("sources:\n" + first + second, encoding="utf-8")
+
+    with pytest.raises(ValueError, match="'source_id' appears twice"):
+        load_manifest(path)
+
+
+def test_tracked_manifest_keeps_every_source() -> None:
+    path = Path(__file__).resolve().parents[2] / "data" / "sources.yml"
+    manifest = load_manifest(path)
+
+    assert len(manifest.sources) == path.read_text(encoding="utf-8").count("source_id:")
+    assert "owasp-threat-modeling-cheat-sheet" in {
+        source.source_id for source in manifest.sources if source.approved
+    }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -95,13 +95,35 @@ class SourceManifest(BaseModel):
         return self
 
 
+class UniqueKeyLoader(yaml.SafeLoader):
+    """Safe YAML loader that rejects a field given twice in one record.
+
+    YAML parsers keep the last value without a warning. A missing dash between two
+    records then hides the first source, or could mix two records' approvals.
+    """
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:
+        seen: set[Any] = set()
+
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=True)
+
+            if key in seen:
+                line = key_node.start_mark.line + 1
+                raise yaml.YAMLError(f"field {key!r} appears twice in one record (line {line})")
+
+            seen.add(key)
+
+        return super().construct_mapping(node, deep=deep)
+
+
 def load_manifest(path: Path) -> SourceManifest:
     """Read YAML safely and validate every manifest field."""
     if not path.is_file():
         raise FileNotFoundError(f"Manifest not found: {path}")
 
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = UniqueKeyLoader(path.read_text(encoding="utf-8")).get_single_data()
     except yaml.YAMLError as exc:
         raise ValueError(f"Invalid YAML in {path}: {exc}") from exc
 
