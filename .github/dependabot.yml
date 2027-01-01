@@ -42,6 +42,11 @@ updates:
     cooldown:
       default-days: 7
     labels: [dependencies, docker]
+    # A new Python version must match requires-python in pyproject.toml, so move it by
+    # hand with `copier update`. Digest updates for the current version still arrive.
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: pre-commit
     directory: /
