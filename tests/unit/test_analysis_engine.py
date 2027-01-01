@@ -3,16 +3,17 @@
 import json
 from time import perf_counter
 from types import SimpleNamespace
+from typing import Any
 
 import httpx
 import pytest
-from conftest import GOOD_FINDING, FakeRetrievalService, make_chunk
 
 from app.analysis import engine
 from app.analysis.topics import ALL_CHECKS, TOPICS
 from app.core.auth import build_local_context
 from app.core.settings import settings
 from app.models.requests import ArchitectureReviewRequest, ThreatModelRequest
+from tests.fakes import GOOD_FINDING, FakeModel, FakeRetrievalService, make_chunk
 
 CONTEXT = build_local_context("portfolio-demo", "security-architect")
 
@@ -21,7 +22,7 @@ def same_direction(texts: list[str]) -> list[list[float]]:
     return [[1.0, 0.0] for _ in texts]
 
 
-def make_request(**overrides) -> ArchitectureReviewRequest:
+def make_request(**overrides: Any) -> ArchitectureReviewRequest:
     values = {
         "system_name": "Synthetic Portal",
         "purpose": "Give fictional users access to synthetic records.",
@@ -33,18 +34,16 @@ def make_request(**overrides) -> ArchitectureReviewRequest:
     return ArchitectureReviewRequest(**values)
 
 
-def analyze(request=None, chunks=None, embed=same_direction):
+def analyze(request: Any = None, chunks: Any = None, embed: Any = same_direction) -> Any:
     return engine.analyze_system(
         request=request or make_request(),
         context=CONTEXT,
-        retrieval_service=FakeRetrievalService(
-            [make_chunk()] if chunks is None else chunks
-        ),
+        retrieval_service=FakeRetrievalService([make_chunk()] if chunks is None else chunks),
         embed=embed,
     )
 
 
-def test_finding_is_tied_to_the_supplied_statement(fake_model) -> None:
+def test_finding_is_tied_to_the_supplied_statement(fake_model: FakeModel) -> None:
     result = analyze()
 
     assert len(result.findings) == 1
@@ -56,7 +55,7 @@ def test_finding_is_tied_to_the_supplied_statement(fake_model) -> None:
     assert result.unwritten == []
 
 
-def test_unconfirmed_match_is_dropped(fake_model) -> None:
+def test_unconfirmed_match_is_dropped(fake_model: FakeModel) -> None:
     fake_model.confirm = "not stated"
 
     result = analyze()
@@ -65,12 +64,8 @@ def test_unconfirmed_match_is_dropped(fake_model) -> None:
     assert fake_model.prompts["write"] == []
 
 
-def test_each_match_is_confirmed_on_its_own(fake_model) -> None:
-    analyze(
-        make_request(
-            identities=["Administrator (password only)", "Auditor (password only)"]
-        )
-    )
+def test_each_match_is_confirmed_on_its_own(fake_model: FakeModel) -> None:
+    analyze(make_request(identities=["Administrator (password only)", "Auditor (password only)"]))
 
     prompts = fake_model.prompts["confirm"]
     assert len(prompts) == 2
@@ -78,7 +73,7 @@ def test_each_match_is_confirmed_on_its_own(fake_model) -> None:
     assert "Administrator (password only)" not in prompts[1]
 
 
-def test_no_evidence_means_no_model_text(fake_model) -> None:
+def test_no_evidence_means_no_model_text(fake_model: FakeModel) -> None:
     result = analyze(chunks=[])
 
     assert result.findings == []
@@ -87,7 +82,7 @@ def test_no_evidence_means_no_model_text(fake_model) -> None:
     assert fake_model.prompts["write"] == []
 
 
-def test_unrelated_passage_is_not_cited(fake_model) -> None:
+def test_unrelated_passage_is_not_cited(fake_model: FakeModel) -> None:
     def unrelated(texts: list[str]) -> list[list[float]]:
         return [[1.0, 0.0], *([0.0, 1.0] for _ in texts[1:])]
 
@@ -97,7 +92,7 @@ def test_unrelated_passage_is_not_cited(fake_model) -> None:
     assert "failed the safety checks" in result.unwritten[0]
 
 
-def test_closest_passage_is_cited(fake_model) -> None:
+def test_closest_passage_is_cited(fake_model: FakeModel) -> None:
     def second_is_closest(texts: list[str]) -> list[list[float]]:
         return [[1.0, 0.0], [0.6, 0.8], [1.0, 0.1]]
 
@@ -109,7 +104,7 @@ def test_closest_passage_is_cited(fake_model) -> None:
     assert result.findings[0].citation.chunk_id == "chunk-002"
 
 
-def test_bibliography_is_not_used_as_evidence(fake_model) -> None:
+def test_bibliography_is_not_used_as_evidence(fake_model: FakeModel) -> None:
     references = make_chunk(text="Reference list " + "https://example.test/a " * 4)
 
     result = analyze(chunks=[references])
@@ -126,7 +121,7 @@ def test_bibliography_is_not_used_as_evidence(fake_model) -> None:
         "After this change the system is fully compliant.",
     ],
 )
-def test_scope_changing_text_is_withheld(fake_model, claim) -> None:
+def test_scope_changing_text_is_withheld(fake_model: FakeModel, claim: Any) -> None:
     fake_model.finding = {**GOOD_FINDING, "recommendation": claim}
 
     result = analyze()
@@ -135,7 +130,7 @@ def test_scope_changing_text_is_withheld(fake_model, claim) -> None:
     assert len(result.unwritten) == 1
 
 
-def test_invalid_finding_does_not_hide_the_weakness(fake_model) -> None:
+def test_invalid_finding_does_not_hide_the_weakness(fake_model: FakeModel) -> None:
     fake_model.finding = {**GOOD_FINDING, "severity": "critical"}
 
     result = analyze()
@@ -145,17 +140,17 @@ def test_invalid_finding_does_not_hide_the_weakness(fake_model) -> None:
     assert "unusable model response" in result.unwritten[0]
 
 
-def test_unknown_check_from_model_is_rejected(monkeypatch) -> None:
-    monkeypatch.setattr(
-        engine, "call_model", lambda *args: json.dumps({"S1": ["invented-check"]})
-    )
+def test_unknown_check_from_model_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(engine, "call_model", lambda *args: json.dumps({"S1": ["invented-check"]}))
 
     with pytest.raises(ValueError, match="unknown statement or check"):
         engine.classify_items([("Identity", "Customer")], "Identity", 0.0)
 
 
-def test_confirmation_failure_is_reported(fake_model, monkeypatch) -> None:
-    def fail_confirmation(prompt, schema, deadline):
+def test_confirmation_failure_is_reported(
+    fake_model: FakeModel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail_confirmation(prompt: Any, schema: Any, deadline: Any) -> Any:
         if prompt.startswith("You check one claim"):
             return "{}"
         return fake_model(prompt, schema, deadline)
@@ -169,8 +164,10 @@ def test_confirmation_failure_is_reported(fake_model, monkeypatch) -> None:
     assert result.without_evidence_count == 0
 
 
-def test_partial_timeout_is_reported(fake_model, monkeypatch) -> None:
-    def slow_components(prompt, schema, deadline):
+def test_partial_timeout_is_reported(
+    fake_model: FakeModel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def slow_components(prompt: Any, schema: Any, deadline: Any) -> Any:
         if "Web application" in prompt and prompt.startswith("You classify"):
             raise httpx.ReadTimeout("synthetic timeout")
         return fake_model(prompt, schema, deadline)
@@ -190,8 +187,8 @@ def test_partial_timeout_is_reported(fake_model, monkeypatch) -> None:
         (ValueError("synthetic bad output"), engine.ModelOutputError),
     ],
 )
-def test_total_failure_raises(monkeypatch, failure, expected) -> None:
-    def fail(*args):
+def test_total_failure_raises(monkeypatch: pytest.MonkeyPatch, failure: Any, expected: Any) -> None:
+    def fail(*args: Any) -> None:
         raise failure
 
     monkeypatch.setattr(engine, "call_model", fail)
@@ -200,7 +197,7 @@ def test_total_failure_raises(monkeypatch, failure, expected) -> None:
         analyze()
 
 
-def test_busy_model_is_rejected(monkeypatch) -> None:
+def test_busy_model_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     class BusySemaphore:
         def acquire(self, blocking: bool = True) -> bool:
             assert blocking is False
@@ -215,8 +212,8 @@ def test_busy_model_is_rejected(monkeypatch) -> None:
         analyze()
 
 
-def test_model_slot_is_released_after_failure(monkeypatch) -> None:
-    def fail(*args):
+def test_model_slot_is_released_after_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(*args: Any) -> None:
         raise ValueError("synthetic failure")
 
     monkeypatch.setattr(engine, "call_model", fail)
@@ -226,18 +223,18 @@ def test_model_slot_is_released_after_failure(monkeypatch) -> None:
             analyze()
 
 
-def test_model_call_uses_configured_limits(monkeypatch) -> None:
-    captured: dict[str, object] = {}
+def test_model_call_uses_configured_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict[str, Any] = {}
 
     class FakeClient:
         def __init__(self, host: str, timeout: float) -> None:
             captured.update(host=host, timeout=timeout)
 
-        def chat(self, **kwargs):
+        def chat(self, **kwargs: Any) -> Any:
             captured.update(kwargs)
             return SimpleNamespace(message=SimpleNamespace(content="{}"))
 
-    monkeypatch.setattr(engine.ollama, "Client", FakeClient)
+    monkeypatch.setattr("app.analysis.engine.ollama.Client", FakeClient)
 
     engine.call_model("Prompt", {"type": "object"}, perf_counter() + 10_000)
 
@@ -252,9 +249,9 @@ def test_model_call_uses_configured_limits(monkeypatch) -> None:
     }
 
 
-def test_expired_deadline_makes_no_model_call(monkeypatch) -> None:
+def test_expired_deadline_makes_no_model_call(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        engine.ollama, "Client", lambda **kwargs: pytest.fail("must not be called")
+        "app.analysis.engine.ollama.Client", lambda **kwargs: pytest.fail("must not be called")
     )
 
     with pytest.raises(httpx.TimeoutException):
@@ -304,11 +301,11 @@ def test_oversized_description_is_rejected() -> None:
         ("Process online orders for a small fictional retailer.", False),
     ],
 )
-def test_verdict_requests_are_recognized(purpose, expected) -> None:
+def test_verdict_requests_are_recognized(purpose: Any, expected: Any) -> None:
     assert engine.is_verdict_request(purpose) is expected
 
 
-def test_open_questions_cover_topics_without_a_match(fake_model) -> None:
+def test_open_questions_cover_topics_without_a_match(fake_model: FakeModel) -> None:
     result = analyze()
 
     assert len(result.questions) == len(TOPICS) - 1
@@ -359,7 +356,9 @@ def test_excerpt_skips_page_headers_and_finds_relevant_text() -> None:
         ("static-credential", "API identity (key never rotated)", True),
     ],
 )
-def test_neutral_statements_lack_required_terms(check_id, statement, expected) -> None:
+def test_neutral_statements_lack_required_terms(
+    check_id: Any, statement: Any, expected: Any
+) -> None:
     check = next(check for _, check in ALL_CHECKS if check.check_id == check_id)
 
     assert engine.has_required_terms(check, statement) is expected
@@ -370,24 +369,24 @@ def test_passage_on_the_exact_subject_is_preferred() -> None:
     exact = make_chunk("exact", "Implement multi-factor authentication.")
     check = ALL_CHECKS[0][1]
 
-    def search(chunks):
+    def search(chunks: Any) -> Any:
         return engine.search_evidence(check, CONTEXT, FakeRetrievalService(chunks))
 
     assert search([similar, exact]) == [exact]
     assert search([similar]) == [similar]
 
 
-def test_passage_with_key_terms_is_cited_despite_low_similarity(fake_model) -> None:
+def test_passage_with_key_terms_is_cited_despite_low_similarity(fake_model: FakeModel) -> None:
     def unrelated(texts: list[str]) -> list[list[float]]:
         return [[1.0, 0.0], *([0.0, 1.0] for _ in texts[1:])]
 
     assert len(analyze(embed=unrelated).findings) == 1
 
 
-def test_stalled_call_is_retried_once(monkeypatch) -> None:
+def test_stalled_call_is_retried_once(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = []
 
-    def stall_then_answer(*args):
+    def stall_then_answer(*args: Any) -> Any:
         calls.append(args)
         if len(calls) == 1:
             raise httpx.ReadTimeout("synthetic stall")

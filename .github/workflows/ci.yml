@@ -1,0 +1,74 @@
+# Intentionally thin: it only calls versioned reusable workflows in
+# eastarc-security/repo-template-python. Do not inline build, test or scan steps here — those live
+# in the template repository so a fix reaches every repository via `copier update`.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Nothing at workflow level; each job grants only what it needs.
+permissions: {}
+
+jobs:
+  # Job ids are part of the status check names ("python / Lint, type-check and
+  # test", "actions / Workflow analysis", "security / SAST"). Renaming one renames
+  # a required check, and a rule that matches nothing silently stops being required.
+  python:
+    permissions:
+      contents: read
+    # Pinned to an immutable commit SHA, not a tag. Moved by `copier update`.
+    uses: eastarc-security/repo-template-python/.github/workflows/_python-ci.yml@e68259419361ef2abf17c25718a71126f6d061cb # workflows/v1.2.0
+    with:
+      python-version: "3.13"
+      package: app
+      coverage-threshold: 80
+      container: true
+      # Reviewed exceptions, explained in docs/dependency-risk-register.md.
+      audit-ignore-file: .pip-audit-ignore
+
+  actions:
+    permissions:
+      contents: read
+    uses: eastarc-security/repo-template-python/.github/workflows/_workflow-analysis.yml@e68259419361ef2abf17c25718a71126f6d061cb # workflows/v1.2.0
+
+  # Secret scanning that cannot be skipped (gitleaks over git history). Runs on
+  # every event, Dependabot included: it needs no secrets. Check name:
+  # `secrets / Secret scan`.
+  secrets:
+    permissions:
+      # Read the repository and its history. Nothing is written back.
+      contents: read
+    uses: eastarc-security/repo-template-python/.github/workflows/_secrets.yml@e68259419361ef2abf17c25718a71126f6d061cb # workflows/v1.2.0
+
+  # No job-level `if:` on any job here. A reusable-workflow job skipped by the
+  # caller reports under the bare job id ("security"), never under its required
+  # check name ("security / SAST"), so the required check never arrives and the
+  # pull request is blocked for good. Dependabot pull requests read DEPENDABOT
+  # secrets, not Actions secrets: with ci-platform, set SEMGREP_APP_TOKEN as a
+  # Dependabot secret too (README). Without it the scan fails visibly.
+  security:
+    permissions:
+      contents: read
+    uses: eastarc-security/repo-template-python/.github/workflows/_semgrep.yml@e68259419361ef2abf17c25718a71126f6d061cb # workflows/v1.2.0
+    with:
+      edition: ci-platform
+    # By name, never `secrets: inherit`, which forwards every secret.
+    secrets:
+      SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+
+  # Semgrep Supply Chain, alongside Dependabot: Dependabot opens update PRs,
+  # Supply Chain blocks a PR only on a newly introduced vulnerable dependency
+  # that is reachable from this code. Check name: `supply-chain / SCA`.
+  supply-chain:
+    permissions:
+      contents: read
+    uses: eastarc-security/repo-template-python/.github/workflows/_semgrep-sca.yml@e68259419361ef2abf17c25718a71126f6d061cb # workflows/v1.2.0
+    secrets:
+      SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}

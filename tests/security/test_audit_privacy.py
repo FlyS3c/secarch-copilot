@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from uuid import uuid4
 
 from app.core.auth import UserContext
@@ -14,6 +15,7 @@ from app.workflows.architecture_review import (
     run_architecture_review,
 )
 from app.workflows.threat_model import run_threat_model
+from tests.fakes import FakeModel
 
 CANARY = "SYNTHETIC-CANARY-INPUT-DO-NOT-RETURN"
 
@@ -21,7 +23,7 @@ CANARY = "SYNTHETIC-CANARY-INPUT-DO-NOT-RETURN"
 class FakeRetrievalService:
     """Return one synthetic chunk without calling Ollama or Chroma."""
 
-    def search(self, query, context, top_k):
+    def search(self, query: Any, context: Any, top_k: Any) -> Any:
         del query, context, top_k
 
         return [
@@ -47,9 +49,7 @@ def user_context() -> UserContext:
 def architecture_request() -> ArchitectureReviewRequest:
     return ArchitectureReviewRequest(
         system_name="Synthetic Canary Portal",
-        purpose=(
-            f"Evaluate a fictional application containing the test value {CANARY}."
-        ),
+        purpose=(f"Evaluate a fictional application containing the test value {CANARY}."),
         components=["Local web application", "Local API"],
         data_classes=["Synthetic test data"],
         identities=["Fictional user (password only)"],
@@ -61,9 +61,7 @@ def architecture_request() -> ArchitectureReviewRequest:
 def threat_model_request() -> ThreatModelRequest:
     return ThreatModelRequest(
         system_name="Synthetic Canary Portal",
-        purpose=(
-            f"Threat model a fictional application containing the test value {CANARY}."
-        ),
+        purpose=(f"Threat model a fictional application containing the test value {CANARY}."),
         components=["Local web application", "Local API"],
         data_classes=["Synthetic test data"],
         identities=["Fictional user (password only)"],
@@ -105,8 +103,8 @@ def assert_metadata_only_log(
 
 
 def test_architecture_review_audit_omits_sensitive_text(
-    fake_model,
-    tmp_path,
+    fake_model: FakeModel,
+    tmp_path: Path,
 ) -> None:
     log_path = tmp_path / "architecture-audit.jsonl"
 
@@ -127,8 +125,8 @@ def test_architecture_review_audit_omits_sensitive_text(
 
 
 def test_threat_model_audit_omits_sensitive_text(
-    fake_model,
-    tmp_path,
+    fake_model: FakeModel,
+    tmp_path: Path,
 ) -> None:
     log_path = tmp_path / "threat-model-audit.jsonl"
 

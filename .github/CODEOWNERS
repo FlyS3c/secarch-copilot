@@ -1,0 +1,8 @@
+# Last matching pattern wins.
+* @FlyS3c
+
+# Pipeline and dependency configuration: a change here changes what runs in CI.
+/.github/ @FlyS3c
+/.copier-answers.yml @FlyS3c
+/pyproject.toml @FlyS3c
+/uv.lock @FlyS3c

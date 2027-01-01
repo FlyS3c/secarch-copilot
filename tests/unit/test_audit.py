@@ -2,6 +2,7 @@
 
 import json
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -26,7 +27,7 @@ def build_event() -> AuditEvent:
     )
 
 
-def test_audit_event_is_written_as_jsonl(tmp_path) -> None:
+def test_audit_event_is_written_as_jsonl(tmp_path: Path) -> None:
     log_path = tmp_path / "audit.jsonl"
     event = build_event()
 
@@ -42,7 +43,7 @@ def test_audit_event_is_written_as_jsonl(tmp_path) -> None:
     assert saved_event["retrieved_chunk_count"] == 1
 
 
-def test_audit_events_are_appended(tmp_path) -> None:
+def test_audit_events_are_appended(tmp_path: Path) -> None:
     log_path = tmp_path / "audit.jsonl"
 
     write_audit_event(build_event(), log_path)

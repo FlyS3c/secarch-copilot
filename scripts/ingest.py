@@ -4,14 +4,9 @@ from __future__ import annotations
 
 import argparse
 import os
-import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
 from app.ingestion.chunker import Chunk, chunk_sections
 from app.ingestion.embedder import OllamaEmbedder
@@ -25,6 +20,8 @@ from app.ingestion.validators import (
     validate_manifest_uniqueness,
     validate_source_file,
 )
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def parse_args() -> argparse.Namespace:
@@ -54,13 +51,11 @@ def main() -> int:
     try:
         data_root = required_env_path("SECARCH_DATA_ROOT")
         manifest_path = (
-            args.manifest
-            if args.manifest.is_absolute()
-            else (REPO_ROOT / args.manifest).resolve()
+            args.manifest if args.manifest.is_absolute() else (REPO_ROOT / args.manifest).resolve()
         )
         manifest = load_manifest(manifest_path)
         validate_manifest_uniqueness(manifest)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # CLI boundary: report manifest failures with a nonzero exit code.
         print(f"ERROR: {exc}")
         return 1
@@ -109,10 +104,7 @@ def main() -> int:
 
         accepted_sources[source.source_id] = source
         all_chunks.extend(chunks)
-        print(
-            f"VALID {source.source_id}: "
-            f"{len(sections)} section(s), {len(chunks)} chunk(s)"
-        )
+        print(f"VALID {source.source_id}: {len(sections)} section(s), {len(chunks)} chunk(s)")
         for warning in warnings:
             print(f"  WARNING: {warning}")
 
@@ -148,7 +140,7 @@ def main() -> int:
             chunks=all_chunks,
             embeddings=embeddings,
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         # CLI boundary: report index failures with a nonzero exit code.
         print(f"ERROR: Index creation failed: {exc}")
         return 1

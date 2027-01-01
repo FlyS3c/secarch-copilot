@@ -1,6 +1,7 @@
 """Tests for centralized application settings."""
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -8,10 +9,10 @@ from pydantic import ValidationError
 from app.core.settings import Settings
 
 
-def valid_settings(tmp_path: Path, **overrides) -> Settings:
+def valid_settings(tmp_path: Path, **overrides: Any) -> Settings:
     """Create isolated settings without reading the repository .env file."""
 
-    values = {
+    values: dict[str, Any] = {
         "secarch_data_root": tmp_path,
         "secarch_local_api_key": "test-only-key-with-at-least-24-characters",
         "secarch_active_collection": "secarch_knowledge_test_v1",

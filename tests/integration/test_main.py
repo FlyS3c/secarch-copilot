@@ -1,5 +1,8 @@
 """Integration tests for the initial FastAPI routes."""
 
+from typing import Any
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.settings import settings
@@ -9,12 +12,10 @@ from app.models.responses import ArchitectureReview, ThreatModel
 TEST_API_KEY = "existing-synthetic-value"  # gitleaks:allow -- synthetic test credential
 
 
-def valid_payload() -> dict:
+def valid_payload() -> dict[str, Any]:
     return {
         "system_name": "Synthetic Portal",
-        "purpose": (
-            "Provide fictional users with access to synthetic account information."
-        ),
+        "purpose": ("Provide fictional users with access to synthetic account information."),
         "components": ["Web application", "API"],
         "data_classes": ["Synthetic data"],
         "identities": ["Customer", "Administrator"],
@@ -23,7 +24,7 @@ def valid_payload() -> dict:
     }
 
 
-def valid_threat_model_payload() -> dict:
+def valid_threat_model_payload() -> dict[str, Any]:
     return {
         **valid_payload(),
         "data_flows": [
@@ -71,7 +72,7 @@ def test_health_route() -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_architecture_route_requires_key(monkeypatch) -> None:
+def test_architecture_route_requires_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         settings,
         "secarch_local_api_key",
@@ -88,7 +89,7 @@ def test_architecture_route_requires_key(monkeypatch) -> None:
 
 
 def test_architecture_route_rejects_wrong_key(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         settings,
@@ -107,7 +108,7 @@ def test_architecture_route_rejects_wrong_key(
 
 
 def test_architecture_route_returns_review(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         settings,
@@ -116,11 +117,11 @@ def test_architecture_route_returns_review(
     )
 
     def fake_run_architecture_review(
-        request,
-        context,
-        request_id,
-        audit_log_path,
-    ):
+        request: Any,
+        context: Any,
+        request_id: Any,
+        audit_log_path: Any,
+    ) -> Any:
         assert context.tenant == "portfolio-demo"
         assert context.role == "security-architect"
         assert request_id
@@ -145,7 +146,7 @@ def test_architecture_route_returns_review(
 
 
 def test_threat_model_route_requires_key(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         settings,
@@ -163,7 +164,7 @@ def test_threat_model_route_requires_key(
 
 
 def test_threat_model_route_returns_model(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         settings,
@@ -172,11 +173,11 @@ def test_threat_model_route_returns_model(
     )
 
     def fake_run_threat_model(
-        request,
-        context,
-        request_id,
-        audit_log_path,
-    ):
+        request: Any,
+        context: Any,
+        request_id: Any,
+        audit_log_path: Any,
+    ) -> Any:
         assert context.tenant == "portfolio-demo"
         assert context.role == "security-architect"
         assert request.data_flows == [
@@ -206,7 +207,7 @@ def test_threat_model_route_returns_model(
 
 
 def test_threat_model_cannot_select_identity(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         settings,

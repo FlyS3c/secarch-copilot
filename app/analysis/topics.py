@@ -68,8 +68,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
             SecurityCheck(
                 check_id="weak-sign-in",
                 condition=(
-                    "people can sign in with only a password, or that MFA is "
-                    "optional or missing"
+                    "people can sign in with only a password, or that MFA is optional or missing"
                 ),
                 labels=("Identity",),
                 category="spoofing",
@@ -142,15 +141,11 @@ TOPICS: tuple[SecurityTopic, ...] = (
     ),
     SecurityTopic(
         title="Privileges and account lifecycle",
-        open_question=(
-            "How is privileged access approved, limited, reviewed, and removed?"
-        ),
+        open_question=("How is privileged access approved, limited, reviewed, and removed?"),
         checks=(
             SecurityCheck(
                 check_id="excess-privilege",
-                condition=(
-                    "an identity has full, unrestricted, or permanent (standing) access"
-                ),
+                condition=("an identity has full, unrestricted, or permanent (standing) access"),
                 labels=("Identity",),
                 category="elevation-of-privilege",
                 evidence_query=(
@@ -227,15 +222,11 @@ TOPICS: tuple[SecurityTopic, ...] = (
     ),
     SecurityTopic(
         title="Service credentials and secrets",
-        open_question=(
-            "Where are service credentials stored, and how often are they replaced?"
-        ),
+        open_question=("Where are service credentials stored, and how often are they replaced?"),
         checks=(
             SecurityCheck(
                 check_id="static-credential",
-                condition=(
-                    "a key, token, or credential is long-lived, static, or not rotated"
-                ),
+                condition=("a key, token, or credential is long-lived, static, or not rotated"),
                 labels=("Identity", "Component", "Integration"),
                 category="spoofing",
                 evidence_query=(
@@ -354,9 +345,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
             ),
             SecurityCheck(
                 check_id="flat-network",
-                condition=(
-                    "different systems share one flat or unsegmented internal network"
-                ),
+                condition=("different systems share one flat or unsegmented internal network"),
                 labels=("Network boundary", "Component"),
                 category="elevation-of-privilege",
                 evidence_query=(
@@ -396,15 +385,12 @@ TOPICS: tuple[SecurityTopic, ...] = (
     SecurityTopic(
         title="Data protection",
         open_question=(
-            "How is sensitive data encrypted in transit and at rest, and how "
-            "long is it kept?"
+            "How is sensitive data encrypted in transit and at rest, and how long is it kept?"
         ),
         checks=(
             SecurityCheck(
                 check_id="unencrypted-connection",
-                condition=(
-                    "a connection is unencrypted, or uses plain FTP, HTTP, or Telnet"
-                ),
+                condition=("a connection is unencrypted, or uses plain FTP, HTTP, or Telnet"),
                 labels=("Integration", "Network boundary", "Component", "Data flow"),
                 category="information-disclosure",
                 evidence_query=(
@@ -439,24 +425,17 @@ TOPICS: tuple[SecurityTopic, ...] = (
                     "objects and serve them through authorized requests"
                 ),
                 evidence_terms=("object storage", "public access", "publicly"),
-                required_terms=(
-                    ("public", "anonymous", "open", "unauthenticated", "anyone"),
-                ),
+                required_terms=(("public", "anonymous", "open", "unauthenticated", "anyone"),),
             ),
         ),
     ),
     SecurityTopic(
         title="Third parties and component support",
-        open_question=(
-            "What security terms, reviews, and exit plans cover each outside service?"
-        ),
+        open_question=("What security terms, reviews, and exit plans cover each outside service?"),
         checks=(
             SecurityCheck(
                 check_id="unsupported-component",
-                condition=(
-                    "a component is out of support, end of life, or no longer "
-                    "gets updates"
-                ),
+                condition=("a component is out of support, end of life, or no longer gets updates"),
                 labels=("Component", "Integration"),
                 category="tampering",
                 evidence_query=(
@@ -496,9 +475,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
     ),
     SecurityTopic(
         title="Artificial intelligence",
-        open_question=(
-            "Does any feature use an AI model, and what data does it receive?"
-        ),
+        open_question=("Does any feature use an AI model, and what data does it receive?"),
         checks=(
             SecurityCheck(
                 check_id="ai-untrusted-input",
@@ -538,8 +515,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
     SecurityTopic(
         title="Logging and monitoring",
         open_question=(
-            "Which security events are logged, who reviews them, and what "
-            "triggers an alert?"
+            "Which security events are logged, who reviews them, and what triggers an alert?"
         ),
     ),
     SecurityTopic(

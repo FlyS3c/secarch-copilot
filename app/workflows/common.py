@@ -99,9 +99,7 @@ def describe_coverage(analysis: AnalysisResult) -> list[str]:
             + "."
         )
 
-    lines += [
-        f"Possible weakness without a finding: {entry}." for entry in analysis.unwritten
-    ]
+    lines += [f"Possible weakness without a finding: {entry}." for entry in analysis.unwritten]
 
     return lines
 
@@ -110,9 +108,7 @@ def summarize(request: ArchitectureReviewRequest, analysis: AnalysisResult) -> s
     """Build the summary from counted facts, not from model text."""
 
     severities = [finding.severity for finding in analysis.findings]
-    counts = ", ".join(
-        f"{severities.count(level)} {level}" for level in ("high", "medium", "low")
-    )
+    counts = ", ".join(f"{severities.count(level)} {level}" for level in ("high", "medium", "low"))
 
     return (
         f"{request.system_name.strip()}: {len(severities)} draft finding(s) "
@@ -152,10 +148,7 @@ def run_workflow[ResultT](
             )
 
             # Weaknesses were detected, but the corpus supports none of them.
-            if (
-                analysis.unwritten
-                and len(analysis.unwritten) == analysis.without_evidence_count
-            ):
+            if analysis.unwritten and len(analysis.unwritten) == analysis.without_evidence_count:
                 result = build_abstention(EVIDENCE_LIMITATION)
                 audit_result = "abstained"
             else:
@@ -196,9 +189,7 @@ def run_workflow[ResultT](
                         tenant=context.tenant,
                         role=context.role,
                         policy_decision="allowed",
-                        source_ids=sorted(
-                            {chunk.source_id for chunk in analysis.chunks.values()}
-                        ),
+                        source_ids=sorted({chunk.source_id for chunk in analysis.chunks.values()}),
                         retrieved_chunk_count=len(analysis.chunks),
                         latency_ms=int((perf_counter() - started_at) * 1000),
                         result=audit_result,

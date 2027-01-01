@@ -1,1 +1,9 @@
+# Normalize text to LF in the repository whatever core.autocrlf a machine uses, so
+# a Linux runner never sees `$'\r': command not found` from a CRLF script.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+
+# The SBOM has a recorded checksum, so its bytes must not change.
 sbom/*.cdx.json -text

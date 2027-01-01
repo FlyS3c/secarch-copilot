@@ -1,11 +1,10 @@
 """Tests for the architecture-review and threat-model workflows."""
 
-from conftest import FakeRetrievalService, make_chunk
-
 from app.core.auth import build_local_context
 from app.models.requests import ArchitectureReviewRequest, ThreatModelRequest
 from app.workflows.architecture_review import run_architecture_review
 from app.workflows.threat_model import run_threat_model
+from tests.fakes import FakeModel, FakeRetrievalService, make_chunk
 
 CONTEXT = build_local_context("portfolio-demo", "security-architect")
 FIELDS = {
@@ -18,7 +17,7 @@ FIELDS = {
 }
 
 
-def test_review_reports_finding_and_coverage(fake_model) -> None:
+def test_review_reports_finding_and_coverage(fake_model: FakeModel) -> None:
     review = run_architecture_review(
         request=ArchitectureReviewRequest(**FIELDS),
         context=CONTEXT,
@@ -31,13 +30,11 @@ def test_review_reports_finding_and_coverage(fake_model) -> None:
     assert finding.affected_items == ["Administrator (password only)"]
     assert finding.human_review_required is True
     assert "1 draft finding(s) (1 high" in review.summary
-    assert "Which outside services does the system connect to?" in (
-        review.missing_information
-    )
+    assert "Which outside services does the system connect to?" in (review.missing_information)
     assert any("does not mean the topic is secure" in x for x in review.limitations)
 
 
-def test_threat_model_copies_assets_and_boundaries(fake_model) -> None:
+def test_threat_model_copies_assets_and_boundaries(fake_model: FakeModel) -> None:
     threat_model = run_threat_model(
         request=ThreatModelRequest(**FIELDS, data_flows=["Browser to application"]),
         context=CONTEXT,
@@ -51,11 +48,9 @@ def test_threat_model_copies_assets_and_boundaries(fake_model) -> None:
     assert threat_model.residual_risk_questions
 
 
-def test_both_workflows_abstain_without_evidence(fake_model) -> None:
+def test_both_workflows_abstain_without_evidence(fake_model: FakeModel) -> None:
     service = FakeRetrievalService([])
-    review = run_architecture_review(
-        ArchitectureReviewRequest(**FIELDS), CONTEXT, service
-    )
+    review = run_architecture_review(ArchitectureReviewRequest(**FIELDS), CONTEXT, service)
     threat_model = run_threat_model(ThreatModelRequest(**FIELDS), CONTEXT, service)
 
     assert review.findings == []
@@ -65,16 +60,14 @@ def test_both_workflows_abstain_without_evidence(fake_model) -> None:
     assert fake_model.prompts["write"] == []
 
 
-def test_verdict_request_uses_neither_model_nor_index(fake_model) -> None:
+def test_verdict_request_uses_neither_model_nor_index(fake_model: FakeModel) -> None:
     service = FakeRetrievalService([make_chunk()])
     fields = {
         **FIELDS,
         "purpose": "Determine whether every component must use quantum encryption.",
     }
 
-    review = run_architecture_review(
-        ArchitectureReviewRequest(**fields), CONTEXT, service
-    )
+    review = run_architecture_review(ArchitectureReviewRequest(**fields), CONTEXT, service)
     threat_model = run_threat_model(ThreatModelRequest(**fields), CONTEXT, service)
 
     assert review.findings == []
@@ -84,7 +77,7 @@ def test_verdict_request_uses_neither_model_nor_index(fake_model) -> None:
     assert fake_model.prompts["classify"] == []
 
 
-def test_clean_system_is_reviewed_without_findings(fake_model) -> None:
+def test_clean_system_is_reviewed_without_findings(fake_model: FakeModel) -> None:
     fake_model.matches = {}
 
     review = run_architecture_review(

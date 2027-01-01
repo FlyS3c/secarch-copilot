@@ -25,9 +25,9 @@ In order:
    (`app/api/limits.py`) still apply to any new endpoint.
 5. **Secrets and logging**: no secrets in code, tests, or eval fixtures; audit events stay
    metadata-only (no prompt text, document content, or model output in logs).
-6. **Dependencies**: `requirements*.txt` are hash-locked and generated from `requirements*.in`;
+6. **Dependencies**: `uv.lock` is hash-locked and generated from `pyproject.toml`;
    a dependency change touches both. Exceptions belong in `docs/dependency-risk-register.md`
-   with an expiry.
+   and `.pip-audit-ignore`, with an expiry.
 7. **GitHub Actions**: actions pinned by full SHA, least `permissions:`, no `${{ github.event.* }}`
    interpolated into `run:`.
 8. Correctness bugs, and missing tests or eval cases for failure paths.

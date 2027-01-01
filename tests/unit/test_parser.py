@@ -25,7 +25,7 @@ def test_docx_preserves_heading_provenance(tmp_path: Path) -> None:
     document = Document()
     document.add_heading("Trust Boundaries", level=1)
     document.add_paragraph("Validate data before it crosses the boundary.")
-    document.save(path)
+    document.save(str(path))
 
     sections = parse_document(path, "docx")
     assert sections[0].location == "Trust Boundaries"

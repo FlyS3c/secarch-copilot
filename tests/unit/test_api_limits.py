@@ -1,5 +1,7 @@
 """Tests for API resource-limit middleware."""
 
+from typing import Any
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -27,7 +29,7 @@ def build_test_app(
     )
 
     @test_application.post("/v1/test")
-    def test_endpoint(payload: dict) -> dict:
+    def test_endpoint(payload: dict[str, Any]) -> dict[str, Any]:
         return payload
 
     return test_application

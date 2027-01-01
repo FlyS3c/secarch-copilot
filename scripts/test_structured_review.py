@@ -1,13 +1,5 @@
 """Run one small synthetic review against the local index and Ollama."""
 
-import sys
-from pathlib import Path
-
-REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-
-if str(REPOSITORY_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPOSITORY_ROOT))
-
 from app.core.auth import build_local_context
 from app.core.settings import settings
 from app.models.requests import ArchitectureReviewRequest

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -10,7 +11,7 @@ from pydantic import ValidationError
 from app.ingestion.manifest import load_manifest
 
 
-def valid_source() -> dict:
+def valid_source() -> dict[str, Any]:
     return {
         "source_id": "example-source",
         "title": "Example Source",
@@ -34,7 +35,7 @@ def valid_source() -> dict:
     }
 
 
-def write_manifest(path: Path, source: dict) -> Path:
+def write_manifest(path: Path, source: dict[str, Any]) -> Path:
     path.write_text(yaml.safe_dump({"sources": [source]}), encoding="utf-8")
     return path
 

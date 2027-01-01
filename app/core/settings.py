@@ -98,4 +98,4 @@ class Settings(BaseSettings):
 
 
 # Required settings are loaded and validated from environment variables.
-settings = Settings()  # type: ignore[call-arg]
+settings = Settings()
