@@ -1,5 +1,13 @@
 # SecArch Copilot Evaluation Report
 
+## Update: restored source and new index (2027-01-01)
+
+The approved OWASP Threat Modeling Cheat Sheet was missing from the index since September 2026. Two records had run together in `data/sources.yml`, and the YAML parser kept only the second one. The record is restored, and the loader now rejects such a file.
+
+- New index: `secarch_knowledge_2027_01_01_v1`, with 10 sources and 1616 passages. The old one had 9 sources and 1598 passages.
+- Full evaluation on the new index: 8 of 8 cases, 19 of 19 planted weaknesses, slowest case 406 s (`model-eval-20270101T173935Z-cedd5196`).
+- **No visible effect on reviews.** Each of the 13 checks selects the same source passages in both indexes. None of them searches for threat-modeling method, so the restored guide is not cited yet.
+
 ## Correction: false alarms (2027-01-01)
 
 The 2026-12-31 results below reported no findings for the hardened portal. That did not hold up. Two later runs of the same merged code through the API each reported one false high-severity finding. They flagged "just-in-time access with approval", which is a good control. A separate detection run accepted "short-lived tokens" as a long-lived credential.
