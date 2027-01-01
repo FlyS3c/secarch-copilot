@@ -65,6 +65,19 @@ def test_unconfirmed_match_is_dropped(fake_model) -> None:
     assert fake_model.prompts["write"] == []
 
 
+def test_each_match_is_confirmed_on_its_own(fake_model) -> None:
+    analyze(
+        make_request(
+            identities=["Administrator (password only)", "Auditor (password only)"]
+        )
+    )
+
+    prompts = fake_model.prompts["confirm"]
+    assert len(prompts) == 2
+    assert "Auditor (password only)" not in prompts[0]
+    assert "Administrator (password only)" not in prompts[1]
+
+
 def test_no_evidence_means_no_model_text(fake_model) -> None:
     result = analyze(chunks=[])
 
@@ -143,7 +156,7 @@ def test_unknown_check_from_model_is_rejected(monkeypatch) -> None:
 
 def test_confirmation_failure_is_reported(fake_model, monkeypatch) -> None:
     def fail_confirmation(prompt, schema, deadline):
-        if prompt.startswith("You check claims"):
+        if prompt.startswith("You check one claim"):
             return "{}"
         return fake_model(prompt, schema, deadline)
 
@@ -339,6 +352,11 @@ def test_excerpt_skips_page_headers_and_finds_relevant_text() -> None:
         ("unencrypted-connection", "Browser to API over HTTP", True),
         ("unencrypted-connection", "Partner server over FTP", True),
         ("weak-sign-in", "Customer (PIN)", True),
+        ("weak-sign-in", "Employee (single sign-on with MFA)", False),
+        ("excess-privilege", "Editor (just-in-time access with approval)", False),
+        ("excess-privilege", "Operator (standing access)", True),
+        ("static-credential", "API identity (short-lived tokens)", False),
+        ("static-credential", "API identity (key never rotated)", True),
     ],
 )
 def test_neutral_statements_lack_required_terms(check_id, statement, expected) -> None:

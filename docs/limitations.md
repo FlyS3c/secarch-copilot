@@ -87,6 +87,8 @@ The project does not perform live asset discovery, configuration review, vulnera
 
 The application looks for a fixed list of weaknesses in `app/analysis/topics.py`. It can miss any weakness outside that list, or one that the description only implies. Topics without a match are returned as open questions.
 
+Each check also needs certain words in the statement, which prevents false alarms. A real weakness described in unusual words can be dropped without a notice.
+
 ## Architecture-review limitations
 
 Architecture reviews depend entirely on the supplied system description and approved retrieved evidence.

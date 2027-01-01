@@ -75,7 +75,7 @@ class FakeModel:
 
             return json.dumps(answer)
 
-        if prompt.startswith("You check claims"):
+        if prompt.startswith("You check one claim"):
             self.prompts["confirm"].append(prompt)
             return json.dumps(dict.fromkeys(schema["properties"], self.confirm))
 

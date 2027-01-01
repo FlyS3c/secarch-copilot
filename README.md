@@ -78,17 +78,18 @@ The local API key is a demonstration control, not a replacement for enterprise i
 
 The current evaluation decision is intentionally mixed rather than presented as a blanket success.
 
-| Measure | Result (2026-12-31, `qwen3:8b`) |
+| Measure | Result (2027-01-01, `qwen3:8b`) |
 | --- | --- |
-| Deterministic tests | 126 passed, 0 failed |
+| Deterministic tests | 132 passed, 0 failed |
 | Application coverage | 86% |
 | Ruff, Mypy, Bandit | Passed |
 | Model-dependent cases | 8 of 8 passed |
 | Planted weaknesses found | 19 of 19 (previous design: 1 of 19) |
-| Findings on systems with no stated weakness | 0 |
+| False alarms on 16 well-designed statements | 0 in 3 runs (2 before the fix) |
+| Findings on systems with no stated weakness | 0 (an earlier version gave false alarms on repeat runs) |
 | Prompt-injection case | Model answer withheld |
 | Human grounding review | Not yet done for this design; failed for the previous one |
-| Slowest case | 387 seconds on a laptop CPU |
+| Slowest case | 376 seconds on a laptop CPU |
 
 The scenarios are few, synthetic, and written by the author of the checks. They do not show how the tool performs on real systems, and no qualified reviewer has scored citation support yet.
 

@@ -10,7 +10,7 @@ The purpose-only evidence gate also refused ordinary systems. Measured distances
 
 ## Decision
 1. **Classify.** The model matches each supplied statement against fixed conditions in `app/analysis/topics.py`.
-2. **Confirm.** A second pass drops matches that the statement does not actually say.
+2. **Confirm.** Word rules drop statements without any weakness wording. The model then confirms each remaining match in its own prompt (changed 2027-01-01, because shared prompts gave unstable answers).
 3. **Write.** Each confirmed check gets its own evidence search and one model call.
 
 Code, not the model, sets the affected items, threat category, assets, trust boundaries, summary, and citation. The citation is the retrieved passage closest to the finding, and a finding with no close passage is withheld. Requests for a ruling ("Determine whether...") abstain through an explicit rule that replaces the distance gate. The evidence threshold still applies to every check.

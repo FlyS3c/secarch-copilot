@@ -39,7 +39,7 @@ def test_user_text_remains_inside_description_boundary() -> None:
     prompts = [
         finding_prompt(INJECTION, "Test evidence."),
         build_classification_prompt({"S1": INJECTION}, {"check": "a condition"}),
-        build_confirmation_prompt([(INJECTION, "a condition")]),
+        build_confirmation_prompt(INJECTION, "a condition"),
     ]
 
     for prompt in prompts:
