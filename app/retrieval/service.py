@@ -30,14 +30,11 @@ class RetrievedChunk:
     @property
     def citation_label(self) -> str:
         return (
-            f"{self.source_id} | "
-            f"{self.page_or_section} | "
-            f"{self.source_version} | "
-            f"{self.chunk_id}"
+            f"{self.source_id} | {self.page_or_section} | {self.source_version} | {self.chunk_id}"
         )
 
 
-def build_authorization_filter(context: UserContext) -> dict:
+def build_authorization_filter(context: UserContext) -> dict[str, Any]:
     """Build the mandatory pre-retrieval authorization filter."""
 
     return {
@@ -118,19 +115,10 @@ class RetrievalService:
         metadata_batches = result.get("metadatas")
         distance_batches = result.get("distances")
 
-        if (
-            document_batches is None
-            or metadata_batches is None
-            or distance_batches is None
-        ):
+        if document_batches is None or metadata_batches is None or distance_batches is None:
             raise ValueError("Chroma query returned incomplete retrieval results")
 
-        if (
-            not id_batches
-            or not document_batches
-            or not metadata_batches
-            or not distance_batches
-        ):
+        if not id_batches or not document_batches or not metadata_batches or not distance_batches:
             return []
 
         chunk_ids = id_batches[0]
@@ -155,6 +143,7 @@ class RetrievalService:
             documents,
             metadatas,
             distances,
+            strict=True,
         ):
             distance_value = float(distance)
 
@@ -171,9 +160,7 @@ class RetrievalService:
 
             if missing_fields:
                 missing = ", ".join(missing_fields)
-                raise ValueError(
-                    f"Chunk {chunk_id} is missing citation metadata: {missing}"
-                )
+                raise ValueError(f"Chunk {chunk_id} is missing citation metadata: {missing}")
 
             if not isinstance(text, str) or not text.strip():
                 raise ValueError(f"Chunk {chunk_id} has no usable text")

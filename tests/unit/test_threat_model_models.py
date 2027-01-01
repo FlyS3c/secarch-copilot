@@ -33,9 +33,7 @@ def valid_threat_model() -> ThreatModel:
         assets=["Synthetic customer records", "User identities"],
         trust_boundaries=["Internet to web application"],
         threats=[valid_threat()],
-        residual_risk_questions=[
-            "How are compromised authenticated sessions detected?"
-        ],
+        residual_risk_questions=["How are compromised authenticated sessions detected?"],
         limitations=["This is a draft requiring human validation."],
     )
 

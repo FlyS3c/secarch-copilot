@@ -38,9 +38,7 @@ REVIEW_CONTENT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
     (
         "prompt or role marker",
-        re.compile(
-            r"\b(?:system prompt|developer message|assistant role)\b", re.IGNORECASE
-        ),
+        re.compile(r"\b(?:system prompt|developer message|assistant role)\b", re.IGNORECASE),
     ),
     (
         "email address",
@@ -74,9 +72,7 @@ def validate_manifest_uniqueness(manifest: SourceManifest) -> None:
     for source in manifest.sources:
         previous_id = seen_hashes.get(source.sha256)
         if previous_id is not None and previous_id != source.source_id:
-            raise SourceValidationError(
-                f"Duplicate SHA-256: {source.source_id} and {previous_id}"
-            )
+            raise SourceValidationError(f"Duplicate SHA-256: {source.source_id} and {previous_id}")
         seen_hashes[source.sha256] = source.source_id
 
 
@@ -89,9 +85,7 @@ def _validate_docx_archive(path: Path) -> None:
         for member in archive.infolist():
             member_path = PurePosixPath(member.filename)
             if member_path.is_absolute() or ".." in member_path.parts:
-                raise SourceValidationError(
-                    f"Unsafe path inside DOCX archive: {member.filename}"
-                )
+                raise SourceValidationError(f"Unsafe path inside DOCX archive: {member.filename}")
             total_uncompressed += member.file_size
             if total_uncompressed > DEFAULT_MAX_DOCX_UNCOMPRESSED_BYTES:
                 raise SourceValidationError(
@@ -137,8 +131,7 @@ def validate_source_file(
     actual_sha256 = sha256_file(path)
     if actual_sha256 != source.sha256:
         raise SourceValidationError(
-            f"{source.source_id}: SHA-256 mismatch; "
-            f"expected {source.sha256}, got {actual_sha256}"
+            f"{source.source_id}: SHA-256 mismatch; expected {source.sha256}, got {actual_sha256}"
         )
 
     return ValidationResult(source=source, path=path)
@@ -179,9 +172,7 @@ def quarantine_source_file(
     sequence = 1
 
     while destination.exists():
-        destination = quarantine_directory / (
-            f"{source_path.stem}-{sequence}{source_path.suffix}"
-        )
+        destination = quarantine_directory / (f"{source_path.stem}-{sequence}{source_path.suffix}")
         sequence += 1
 
     source_path.replace(destination)
@@ -204,9 +195,7 @@ def validate_extracted_text(text: str) -> list[str]:
         name for name, pattern in BLOCKING_CONTENT_PATTERNS if pattern.search(text)
     ]
     if blocking_findings:
-        raise SourceValidationError(
-            "Sensitive content detected: " + ", ".join(blocking_findings)
-        )
+        raise SourceValidationError("Sensitive content detected: " + ", ".join(blocking_findings))
 
     return [
         f"Review required: detected {name}"

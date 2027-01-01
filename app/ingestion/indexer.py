@@ -71,9 +71,7 @@ def create_index(
     )
     existing_names = {collection.name for collection in client.list_collections()}
     if collection_name in existing_names:
-        raise ValueError(
-            f"Collection already exists; choose a new version: {collection_name}"
-        )
+        raise ValueError(f"Collection already exists; choose a new version: {collection_name}")
 
     ingestion_time = datetime.now(UTC).isoformat()
     collection = client.create_collection(
@@ -115,9 +113,7 @@ def create_index(
 
         stored_count = collection.count()
         if stored_count != len(chunks):
-            raise RuntimeError(
-                f"Chroma stored {stored_count} records; expected {len(chunks)}"
-            )
+            raise RuntimeError(f"Chroma stored {stored_count} records; expected {len(chunks)}")
     except Exception:
         # This collection was created by this function and is not active yet.
         # Remove a partial build so the same failed version is never promoted.

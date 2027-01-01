@@ -1,5 +1,7 @@
 """Tests for workflow request models."""
 
+from typing import Any
+
 import pytest
 from pydantic import ValidationError
 
@@ -9,14 +11,13 @@ from app.models.requests import (
 )
 
 
-def valid_request() -> dict:
+def valid_request() -> dict[str, Any]:
     """Return a valid synthetic architecture description."""
 
     return {
         "system_name": "Synthetic Customer Portal",
         "purpose": (
-            "Provide fictional customers with access to public "
-            "account-management features."
+            "Provide fictional customers with access to public account-management features."
         ),
         "components": [
             "Web application",

@@ -1,17 +1,19 @@
+from typing import Any
+
 import pytest
 
 from app.ingestion.embedder import OllamaEmbedder
 
 
 class FakeOllamaClient:
-    def embed(self, *, model: str, input: list[str], truncate: bool) -> dict:
+    def embed(self, *, model: str, input: list[str], truncate: bool) -> dict[str, Any]:
         assert model == "embeddinggemma"
         assert truncate is False
         return {"embeddings": [[float(len(text)), 1.0] for text in input]}
 
 
 class WrongCountClient:
-    def embed(self, **kwargs) -> dict:
+    def embed(self, **kwargs: Any) -> dict[str, Any]:
         return {"embeddings": []}
 
 

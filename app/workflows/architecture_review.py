@@ -19,13 +19,10 @@ def build_abstention_review(limitation: str) -> ArchitectureReview:
 
     return ArchitectureReview(
         summary=(
-            "Insufficient authorized evidence was available to "
-            "complete the architecture review."
+            "Insufficient authorized evidence was available to complete the architecture review."
         ),
         assumptions=[],
-        missing_information=[
-            "A system description that approved reference material can address."
-        ],
+        missing_information=["A system description that approved reference material can address."],
         findings=[],
         limitations=[limitation],
     )

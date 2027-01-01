@@ -44,7 +44,7 @@ If prohibited data is discovered, stop work and follow the incident procedure in
 
 ## Development setup
 
-The primary documented development environment is Windows with PowerShell and Python 3.14. Continuous integration validates the project on Linux with Python 3.12.
+The primary documented development environment is Windows with PowerShell and Python 3.13. Continuous integration validates the project on Linux with the same version. [uv](https://docs.astral.sh/uv/) installs Python and all dependencies from `uv.lock`.
 
 Clone the repository and create a virtual environment:
 
@@ -52,12 +52,7 @@ Clone the repository and create a virtual environment:
 git clone https://github.com/FlyS3c/secarch-copilot.git
 Set-Location .\secarch-copilot
 
-py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-python -m pip install `
-  --require-hashes `
-  --requirement .\requirements-dev.txt
+uv sync --all-groups
 ```
 
 Copy the example configuration:
@@ -123,17 +118,16 @@ Do not suppress security-tool findings without a documented reason, scope, owner
 Run:
 
 ```powershell
-python -m ruff check .
-python -m ruff format --check .
-python -m mypy app
-python -m bandit -r app scripts
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy .
 ```
 
 To apply approved Ruff fixes:
 
 ```powershell
-python -m ruff check . --fix
-python -m ruff format .
+uv run ruff check . --fix
+uv run ruff format .
 ```
 
 Review all automated changes before committing them.
@@ -143,7 +137,7 @@ Review all automated changes before committing them.
 Run the deterministic test suite with coverage:
 
 ```powershell
-python -m pytest `
+uv run pytest `
   --cov=app `
   --cov-report=term-missing `
   --cov-fail-under=80
@@ -158,7 +152,7 @@ The deterministic test suite must not require a live Ollama service or external 
 Changes to prompts, retrieval, response schemas, model configuration, citation validation, or grounding behavior require a new model-dependent evaluation:
 
 ```powershell
-python .\scripts\run_model_evaluation.py
+uv run python .\scripts\run_model_evaluation.py
 ```
 
 Retain the result needed to support the documented decision and update `docs/evaluation-report.md` when conclusions, model versions, prompt hashes, schema hashes, latency, or limitations change.
@@ -188,12 +182,9 @@ The SABSA records currently in the manifest are restricted and reference-only. D
 
 ## Dependency changes
 
-Make direct dependency changes in:
+Make direct dependency changes in `pyproject.toml`, then run `uv lock` and commit both files. `uv.lock` covers Windows and Linux. Do not edit it by hand.
 
-* `requirements.in`
-* `requirements-dev.in`
-
-Regenerate the applicable hash-locked requirement files for each supported platform. Do not manually change only a transitive dependency inside a compiled lock file.
+`uv` only considers releases that are at least 7 days old.
 
 Dependency pull requests must include:
 
@@ -201,11 +192,11 @@ Dependency pull requests must include:
 * Version change
 * Compatibility impact
 * Vulnerability or license impact
-* Updated Windows and Linux lock files when applicable
+* Updated `uv.lock`
 * Successful tests and container build
 * Updated SBOM when the container contents change
 
-Known or accepted dependency risks must be documented in `docs/dependency-risk-register.md`.
+Known or accepted dependency risks must be documented in `docs/dependency-risk-register.md` and listed with a reason in `.pip-audit-ignore`.
 
 ## Container changes
 
@@ -245,7 +236,7 @@ Before submitting a pull request, confirm:
 * [ ] `.env`, credentials, raw sources, models, indexes, and logs remain outside Git.
 * [ ] Ruff lint and formatting checks pass.
 * [ ] Mypy passes.
-* [ ] Bandit passes or findings are documented.
+* [ ] Ruff security rules pass or findings are documented.
 * [ ] Deterministic tests pass with at least 80% application coverage.
 * [ ] Relevant negative and security tests were added.
 * [ ] Model-dependent evaluation was rerun when required.

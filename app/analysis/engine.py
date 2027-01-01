@@ -1,8 +1,9 @@
 """Find weaknesses the user described, then write each one up with evidence.
 
 Step 1 classifies the supplied statements against fixed checks. Step 2 confirms
-each match, because models over-report. Step 3 makes one call per confirmed check. Code, not the model, decides which checks run,
-which evidence is searched, and which citation is attached.
+each match, because models over-report. Step 3 makes one call per confirmed check.
+Code, not the model, decides which checks run, which evidence is searched, and which
+citation is attached.
 """
 
 import logging
@@ -76,9 +77,7 @@ class ModelOutputError(ValueError):
 
 
 class EvidenceSearch(Protocol):
-    def search(
-        self, query: str, context: UserContext, top_k: int
-    ) -> list[RetrievedChunk]: ...
+    def search(self, query: str, context: UserContext, top_k: int) -> list[RetrievedChunk]: ...
 
 
 class DraftFinding(BaseModel):
@@ -158,12 +157,7 @@ def list_system_items(
     if isinstance(request, ThreatModelRequest):
         groups.append(("Data flow", request.data_flows))
 
-    return [
-        (label, value.strip())
-        for label, values in groups
-        for value in values
-        if value.strip()
-    ]
+    return [(label, value.strip()) for label, values in groups for value in values if value.strip()]
 
 
 def build_system_description(request: ArchitectureReviewRequest) -> str:
@@ -178,8 +172,7 @@ def build_system_description(request: ArchitectureReviewRequest) -> str:
 
     if len(description) > settings.max_input_chars:
         raise ValueError(
-            "Combined architecture description exceeds "
-            f"{settings.max_input_chars} characters"
+            f"Combined architecture description exceeds {settings.max_input_chars} characters"
         )
 
     return description
@@ -288,9 +281,7 @@ def classify_items(
     """Return the matching statements for each check that applies to a label."""
 
     conditions = {
-        check.check_id: check.condition
-        for _, check in ALL_CHECKS
-        if label in check.labels
+        check.check_id: check.condition for _, check in ALL_CHECKS if label in check.labels
     }
     statements = {
         f"S{number}": value
@@ -309,22 +300,16 @@ def classify_items(
         },
         "required": list(statements),
     }
-    content = call_model(
-        build_classification_prompt(statements, conditions), schema, deadline
-    )
+    content = call_model(build_classification_prompt(statements, conditions), schema, deadline)
     answers = TypeAdapter(dict[str, list[str]]).validate_json(content)
 
     if set(answers) != set(statements) or any(
-        check_id not in conditions
-        for matched in answers.values()
-        for check_id in matched
+        check_id not in conditions for matched in answers.values() for check_id in matched
     ):
         raise ValueError("The model returned an unknown statement or check")
 
     return {
-        check_id: [
-            value for key, value in statements.items() if check_id in answers[key]
-        ]
+        check_id: [value for key, value in statements.items() if check_id in answers[key]]
         for check_id in conditions
         if any(check_id in matched for matched in answers.values())
     }
@@ -338,17 +323,14 @@ def contains_term(statement: str, term: str) -> bool:
 
     ending = r"\b" if len(term) <= 4 else ""
 
-    return (
-        re.search(rf"\b{re.escape(term)}{ending}", statement, re.IGNORECASE) is not None
-    )
+    return re.search(rf"\b{re.escape(term)}{ending}", statement, re.IGNORECASE) is not None
 
 
 def has_required_terms(check: SecurityCheck, statement: str) -> bool:
     """Return True when a statement uses the words this check depends on."""
 
     return all(
-        any(contains_term(statement, term) for term in group)
-        for group in check.required_terms
+        any(contains_term(statement, term) for term in group) for group in check.required_terms
     )
 
 
@@ -447,9 +429,7 @@ def select_citation(
     """
 
     finding_text = f"{draft.weakness} {draft.recommendation}"
-    finding_vector, *chunk_vectors = embed(
-        [finding_text, *(chunk.text for chunk in chunks)]
-    )
+    finding_vector, *chunk_vectors = embed([finding_text, *(chunk.text for chunk in chunks)])
     scores = [cosine_similarity(finding_vector, vector) for vector in chunk_vectors]
     best = max(range(len(chunks)), key=scores.__getitem__)
 
@@ -457,10 +437,7 @@ def select_citation(
 
     # Similarity alone separates right from wrong passages poorly, so it only
     # decides for passages that do not use the key terms of the check.
-    if (
-        not is_on_subject(check, chunk)
-        and scores[best] < settings.min_citation_similarity
-    ):
+    if not is_on_subject(check, chunk) and scores[best] < settings.min_citation_similarity:
         return None
 
     return Citation(
@@ -474,8 +451,7 @@ def select_citation(
 
 def build_evidence_blocks(chunks: Sequence[RetrievedChunk]) -> list[str]:
     return [
-        f"REFERENCE {number} ({chunk.source_id}, {chunk.page_or_section})\n"
-        f"{clean_text(chunk.text)}"
+        f"REFERENCE {number} ({chunk.source_id}, {chunk.page_or_section})\n{clean_text(chunk.text)}"
         for number, chunk in enumerate(chunks, start=1)
     ]
 
@@ -504,9 +480,7 @@ def write_finding(
         )
     )
 
-    if PROHIBITED_CLAIMS.search(
-        f"{draft.weakness} {draft.impact} {draft.recommendation}"
-    ):
+    if PROHIBITED_CLAIMS.search(f"{draft.weakness} {draft.impact} {draft.recommendation}"):
         return None
 
     citation = select_citation(check, draft, chunks, embed)
@@ -588,8 +562,7 @@ def analyze_system(
             logger.warning("confirmation_failed")
             detected = {}
             result.unwritten.extend(
-                f"{topic.title}: {'; '.join(candidates[check.check_id])} "
-                "(match not confirmed)"
+                f"{topic.title}: {'; '.join(candidates[check.check_id])} (match not confirmed)"
                 for topic, check in ALL_CHECKS
                 if check.check_id in candidates
             )
@@ -631,9 +604,7 @@ def analyze_system(
 
     severity_order = {"high": 0, "medium": 1, "low": 2}
     result.findings.sort(key=lambda finding: severity_order[finding.severity])
-    detected_topics = {
-        topic.title for topic, check in ALL_CHECKS if check.check_id in detected
-    }
+    detected_topics = {topic.title for topic, check in ALL_CHECKS if check.check_id in detected}
     result.questions = [
         topic.open_question for topic in TOPICS if topic.title not in detected_topics
     ]

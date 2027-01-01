@@ -69,7 +69,7 @@ Do not replace the manifest hash merely to accommodate a changed download. Treat
 From the repository root, run the secure ingestion pipeline without writing embeddings or Chroma records:
 
 ```powershell
-python .\scripts\ingest.py `
+uv run python .\scripts\ingest.py `
   --manifest .\data\sources.yml `
   --dry-run
 ```
@@ -79,7 +79,7 @@ The dry run validates manifest uniqueness, approval status, file paths, file typ
 To create a versioned index after validation:
 
 ```powershell
-python .\scripts\ingest.py `
+uv run python .\scripts\ingest.py `
   --manifest .\data\sources.yml `
   --collection secarch_knowledge_YYYY_MM_DD_v1
 ```

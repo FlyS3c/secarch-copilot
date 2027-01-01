@@ -1,0 +1,30 @@
+# This file records the answers used to generate this repository, and the
+# template version it came from. It is what makes `copier update` possible.
+#
+# Do not edit by hand. Editing it convinces Copier that these answers produced
+# the current files when they did not, and updates will then merge incorrectly.
+#
+# To receive template changes, from the repository root:
+#
+#   copier update --defaults --data-file profiles/<profile>.yml from the template repository
+#
+# Both flags are required, and neither failure announces itself: without
+# --defaults the command finds no terminal and leaves an empty diff; without
+# --data-file the workflow pin never moves. README.md, "About this repository".
+_commit: v1.2.0
+_src_path: https://github.com/eastarc-security/repo-template-python.git
+app_type: service
+coverage_threshold: 80
+dependabot_enabled: true
+description: Local, read-only assistant that drafts security architecture reviews
+    and threat models with citations
+owning_team: '@FlyS3c'
+package_name: app
+precommit_enabled: true
+project_name: secarch-copilot
+python_version: '3.13'
+semgrep_mode: ci-platform
+semgrep_sca_mode: ci-platform
+workflow_ref: e68259419361ef2abf17c25718a71126f6d061cb
+workflow_repo: eastarc-security/repo-template-python
+workflow_version: workflows/v1.2.0

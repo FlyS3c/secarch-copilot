@@ -32,7 +32,7 @@ def protected_route(
 
 
 @pytest.fixture
-def client(monkeypatch) -> TestClient:
+def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
     """Create a test client using synthetic trusted settings."""
 
     monkeypatch.setattr(

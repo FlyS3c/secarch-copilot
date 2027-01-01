@@ -1,5 +1,10 @@
 """Test citation handling and weak-evidence rejection."""
 
+from typing import Any, cast
+
+import pytest
+from chromadb.api.models.Collection import Collection
+
 from app.core.auth import UserContext
 from app.retrieval.service import RetrievalService
 
@@ -7,7 +12,7 @@ TEST_EMBEDDING = [1.0, 0.0, 0.0]
 
 
 class FakeCollection:
-    def query(self, **kwargs) -> dict:
+    def query(self, **kwargs: Any) -> dict[str, Any]:
         return {
             "ids": [
                 [
@@ -44,7 +49,7 @@ class FakeCollection:
         }
 
 
-def fake_embed(*, model: str, input: str) -> dict:
+def fake_embed(*, model: str, input: str) -> dict[str, Any]:
     return {
         "embeddings": [
             TEST_EMBEDDING,
@@ -53,7 +58,7 @@ def fake_embed(*, model: str, input: str) -> dict:
 
 
 def test_weak_evidence_is_excluded(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         "app.retrieval.service.ollama.embed",
@@ -61,7 +66,7 @@ def test_weak_evidence_is_excluded(
     )
 
     service = RetrievalService(
-        collection=FakeCollection(),
+        collection=cast(Collection, FakeCollection()),
         embedding_model="test-model",
         max_distance=0.50,
     )
@@ -86,7 +91,7 @@ def test_weak_evidence_is_excluded(
 
 
 def test_no_acceptable_evidence_returns_empty_list(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(
         "app.retrieval.service.ollama.embed",
@@ -94,7 +99,7 @@ def test_no_acceptable_evidence_returns_empty_list(
     )
 
     service = RetrievalService(
-        collection=FakeCollection(),
+        collection=cast(Collection, FakeCollection()),
         embedding_model="test-model",
         max_distance=0.10,
     )

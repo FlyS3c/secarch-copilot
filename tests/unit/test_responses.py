@@ -1,12 +1,14 @@
 """Tests for structured architecture-review responses."""
 
+from typing import Any
+
 import pytest
 from pydantic import ValidationError
 
 from app.models.responses import ArchitectureReview
 
 
-def valid_finding(number: int = 1) -> dict:
+def valid_finding(number: int = 1) -> dict[str, Any]:
     """Return one valid synthetic finding."""
 
     return {
@@ -14,8 +16,7 @@ def valid_finding(number: int = 1) -> dict:
         "risk": "Administrative access does not require multifactor authentication.",
         "severity": "high",
         "recommendation": (
-            "Require phishing-resistant multifactor authentication "
-            "for administrative access."
+            "Require phishing-resistant multifactor authentication for administrative access."
         ),
         "citations": [
             {
@@ -27,15 +28,13 @@ def valid_finding(number: int = 1) -> dict:
     }
 
 
-def valid_review() -> dict:
+def valid_review() -> dict[str, Any]:
     """Return a complete valid synthetic architecture review."""
 
     return {
         "summary": "The proposed architecture requires additional access controls.",
         "assumptions": ["The system is accessible only to authorized employees."],
-        "missing_information": [
-            "The identity provider configuration was not supplied."
-        ],
+        "missing_information": ["The identity provider configuration was not supplied."],
         "findings": [valid_finding()],
         "limitations": ["This is an advisory review and requires human validation."],
     }

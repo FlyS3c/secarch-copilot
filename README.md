@@ -1,7 +1,6 @@
 # SecArch Copilot
 
-[![Quality and Security](https://github.com/FlyS3c/secarch-copilot/actions/workflows/quality.yml/badge.svg)](https://github.com/FlyS3c/secarch-copilot/actions/workflows/quality.yml)
-[![Semgrep](https://github.com/FlyS3c/secarch-copilot/actions/workflows/semgrep.yml/badge.svg)](https://github.com/FlyS3c/secarch-copilot/actions/workflows/semgrep.yml)
+[![CI](https://github.com/FlyS3c/secarch-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/FlyS3c/secarch-copilot/actions/workflows/ci.yml)
 
 SecArch Copilot is a local, read-only retrieval-augmented generation application that produces cited first drafts of security architecture reviews and threat models from sanitized system descriptions and approved security references.
 
@@ -70,7 +69,7 @@ See [Architecture](docs/architecture.md) and [Threat Model](docs/threat-model.md
 | API                | Local API key, request-body limit, rate limit, model-concurrency limit, timeout handling, and restricted CORS origin                        |
 | Logging            | Request and control metadata only; prompts, source text, secrets, and hidden reasoning are excluded                                         |
 | Decision authority | No write-capable tools, automatic remediation, architecture approval, compliance certification, or risk acceptance                          |
-| Delivery           | Hash-pinned dependencies, non-root container, immutable GitHub Actions references, Semgrep, Bandit, pip-audit, tests, and a CycloneDX SBOM  |
+| Delivery           | Hash-pinned dependencies, non-root container, immutable GitHub Actions references, Semgrep, Ruff security rules, pip-audit, tests, and a CycloneDX SBOM  |
 
 The local API key is a demonstration control, not a replacement for enterprise identity, authorization, or secrets management.
 
@@ -82,7 +81,7 @@ The current evaluation decision is intentionally mixed rather than presented as 
 | --- | --- |
 | Deterministic tests | 132 passed, 0 failed |
 | Application coverage | 86% |
-| Ruff, Mypy, Bandit | Passed |
+| Ruff, strict Mypy    | Passed |
 | Model-dependent cases | 8 of 8 passed |
 | Planted weaknesses found | 19 of 19 (previous design: 1 of 19) |
 | False alarms on 16 well-designed statements | 0 in 3 runs (2 before the fix) |
@@ -115,13 +114,13 @@ See the complete [Evaluation Report](docs/evaluation-report.md), [Dependency Ris
 The documented Windows development workflow uses:
 
 * Windows 11
-* Python 3.14
+* [uv](https://docs.astral.sh/uv/), which installs Python 3.13
 * Git
 * Ollama
 * Docker Desktop for the container workflow
 * PowerShell
 
-The hardened Linux container uses Python 3.12.
+The hardened Linux container also uses Python 3.13.
 
 ## Quick start
 
@@ -135,12 +134,7 @@ Set-Location .\secarch-copilot
 ### 2. Create the Python environment
 
 ```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-python -m pip install `
-  --require-hashes `
-  --requirement .\requirements-dev.txt
+uv sync --all-groups
 ```
 
 ### 3. Install the local models
@@ -157,7 +151,7 @@ ollama pull embeddinggemma
 ```powershell
 Copy-Item .\.env.example .\.env
 
-python -c "import secrets; print(secrets.token_urlsafe(32))"
+uv run python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
 Edit `.env` and replace the example API key with the generated value. Confirm the data root, tenant, role, model names, retrieval threshold, and collection name.
@@ -171,7 +165,7 @@ Follow [Source Retrieval Instructions](docs/source-retrieval.md) to place the ni
 Run the ingestion pipeline without database writes:
 
 ```powershell
-python .\scripts\ingest.py `
+uv run python .\scripts\ingest.py `
   --manifest .\data\sources.yml `
   --dry-run
 ```
@@ -183,7 +177,7 @@ The expected result is nine valid approved sources, eight skipped restricted sou
 Choose a new collection name:
 
 ```powershell
-python .\scripts\ingest.py `
+uv run python .\scripts\ingest.py `
   --manifest .\data\sources.yml `
   --collection secarch_knowledge_YYYY_MM_DD_v1
 ```
@@ -193,7 +187,7 @@ Test the collection before setting the same value as `SECARCH_ACTIVE_COLLECTION`
 ### 7. Start the API
 
 ```powershell
-python -m uvicorn app.main:app `
+uv run uvicorn app.main:app `
   --host 127.0.0.1 `
   --port 8000
 ```
@@ -215,7 +209,7 @@ http://127.0.0.1:8000/docs
 In a second PowerShell window:
 
 ```powershell
-python -m http.server 5500 `
+uv run python -m http.server 5500 `
   --directory .\frontend `
   --bind 127.0.0.1
 ```
@@ -277,22 +271,23 @@ Evaluation inputs, malicious fixtures, and expected behaviors contain synthetic 
 Run the local quality suite:
 
 ```powershell
-python -m ruff check .
-python -m ruff format --check .
-python -m mypy app
-python -m bandit -r app scripts
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy .
 
-python -m pytest `
+uv run pytest `
   --cov=app `
   --cov-report=term-missing `
   --cov-fail-under=80
 ```
 
-GitHub Actions repeats the quality, security, dependency, coverage, container-build, and non-root-user checks on pushes and pull requests. A separate Semgrep workflow performs connected code, secrets, and supply-chain analysis.
+GitHub Actions repeats these checks on pushes and pull requests, and adds a dependency audit, a container build, a non-root-user check, workflow analysis, secret scanning, and Semgrep code and supply-chain analysis. The jobs are reusable workflows from [repo-template-python](https://github.com/eastarc-security/repo-template-python), pinned by commit.
+
+The project follows that template. To receive its updates, run `copier update` as described in `.copier-answers.yml`, and review the result like any other change.
 
 ## Software bill of materials
 
-A reviewed CycloneDX 1.6 SBOM for the hardened container is stored at:
+A reviewed CycloneDX 1.7 SBOM for the hardened container is stored at:
 
 ```text
 sbom/secarch-copilot.cdx.json

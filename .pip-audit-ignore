@@ -1,0 +1,10 @@
+# Advisories pip-audit may ignore, for controlled local demonstrations only.
+# Approval, scope and evidence: docs/dependency-risk-register.md
+PYSEC-2026-311 # ChromaDB server flaw; only the embedded client is used. Expires 2027-01-31; remove when a fixed release ships.
+PYSEC-2026-3813 # ChromaDB server flaw; only the embedded client is used. Expires 2027-01-31; remove when a fixed release ships.
+PYSEC-2026-3814 # ChromaDB server flaw; only the embedded client is used. Expires 2027-01-31; remove when a fixed release ships.
+PYSEC-2026-3815 # ChromaDB server flaw; only the embedded client is used. Expires 2027-01-31; remove when a fixed release ships.
+PYSEC-2026-4403 # No fixed orjson release; not called in the traced database operations. Expires 2027-01-31; remove when fixed.
+PYSEC-2026-4404 # No fixed orjson release; not called in the traced database operations. Expires 2027-01-31; remove when fixed.
+PYSEC-2026-4405 # No fixed orjson release; not called in the traced database operations. Expires 2027-01-31; remove when fixed.
+PYSEC-2026-4406 # No fixed orjson release; not called in the traced database operations. Expires 2027-01-31; remove when fixed.

@@ -1,20 +1,8 @@
-.git
-.github
-.venv
-.env
-__pycache__
-.pytest_cache
-htmlcov
-data/raw
-data/private
-chroma
-logs
-models
-*.pdf
-*.docx
-*.mht
-*.safetensors
-*.gguf
-*.bin
-rendered*
-build
+# Allow-list: only what the image needs. Anything not re-included here never
+# reaches the build context, so a stray .env or key file cannot be copied in.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!app/
+**/__pycache__

@@ -4,24 +4,20 @@ from __future__ import annotations
 
 import csv
 import os
-import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
 import chromadb
+import numpy as np
 import yaml
 from dotenv import load_dotenv
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
-
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
 
 from app.core.auth import build_local_context
 from app.core.chroma import build_chroma_settings
 from app.ingestion.embedder import OllamaEmbedder
 from app.retrieval.service import build_authorization_filter
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def required_environment_value(name: str) -> str:
@@ -36,9 +32,7 @@ def required_environment_value(name: str) -> str:
 def main() -> int:
     load_dotenv(REPO_ROOT / ".env")
 
-    data_root = (
-        Path(required_environment_value("SECARCH_DATA_ROOT")).expanduser().resolve()
-    )
+    data_root = Path(required_environment_value("SECARCH_DATA_ROOT")).expanduser().resolve()
 
     collection_name = required_environment_value("SECARCH_ACTIVE_COLLECTION")
 
@@ -91,7 +85,7 @@ def main() -> int:
         host=ollama_host,
     )
 
-    rows: list[dict] = []
+    rows: list[dict[str, str | float]] = []
 
     for case in cases:
         query_id = str(case["id"])
@@ -104,7 +98,7 @@ def main() -> int:
         embedding = embedder.embed_query(query)
 
         result = collection.query(
-            query_embeddings=[embedding],
+            query_embeddings=np.array([embedding], dtype=np.float32),
             n_results=4,
             where=build_authorization_filter(context),
             include=[
@@ -114,8 +108,9 @@ def main() -> int:
         )
 
         ids = result["ids"][0]
-        metadatas = result["metadatas"][0]
-        distances = result["distances"][0]
+        metadatas = (result["metadatas"] or [[]])[0]
+        distances = (result["distances"] or [[]])[0]
+        best_distance: float | str
 
         if ids:
             best_chunk_id = str(ids[0])
@@ -145,9 +140,7 @@ def main() -> int:
             }
         )
 
-        print(
-            f"{query_id:<10} {expected:<10} distance={best_distance} source={source_id}"
-        )
+        print(f"{query_id:<10} {expected:<10} distance={best_distance} source={source_id}")
 
     output_directory = REPO_ROOT / "eval" / "results"
     output_directory.mkdir(parents=True, exist_ok=True)

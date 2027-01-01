@@ -6,12 +6,8 @@ evaluation. It needs Ollama but no index.
 
 import argparse
 import json
-import sys
 from pathlib import Path
 from time import perf_counter
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT))
 
 from app.analysis.engine import (
     AnalysisResult,
@@ -19,6 +15,8 @@ from app.analysis.engine import (
     detect_weaknesses,
 )
 from app.core.settings import settings
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
@@ -29,9 +27,7 @@ def main() -> int:
     lines = (REPO_ROOT / "eval" / "detection_cases.jsonl").read_text(encoding="utf-8")
     cases = [json.loads(line) for line in lines.splitlines()]
     items = [(case["label"], case["statement"]) for case in cases]
-    wanted = {
-        (check_id, case["statement"]) for case in cases for check_id in case["expected"]
-    }
+    wanted = {(check_id, case["statement"]) for case in cases for check_id in case["expected"]}
     clean = True
 
     for run in range(1, args.repeat + 1):

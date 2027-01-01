@@ -60,6 +60,7 @@ def test_every_stored_record_has_access_metadata(tmp_path: Path) -> None:
         settings=build_chroma_settings(),
     )
     record = client.get_collection("secarch_test_2026_09_08_v1").get()
+    assert record["metadatas"]
     metadata = record["metadatas"][0]
     required = {
         "source_id",

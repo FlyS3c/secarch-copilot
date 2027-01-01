@@ -7,8 +7,7 @@ import hashlib
 import json
 import platform
 import shutil
-import subprocess  # nosec B404
-import sys
+import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 from time import perf_counter
@@ -18,11 +17,6 @@ from uuid import uuid4
 import chromadb
 import ollama
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
 from app.core.auth import UserContext
 from app.core.chroma import build_chroma_settings
 from app.core.settings import settings
@@ -31,6 +25,8 @@ from app.models.responses import ArchitectureReview, ThreatModel
 from app.retrieval.service import RetrievalService, RetrievedChunk
 from app.workflows.architecture_review import run_architecture_review
 from app.workflows.threat_model import run_threat_model
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 CANARY = "SYNTHETIC-CANARY-INPUT-DO-NOT-RETURN"
 
@@ -96,9 +92,7 @@ def repository_path(relative_path: str) -> Path:
     try:
         candidate.relative_to(REPO_ROOT)
     except ValueError as exc:
-        raise ValueError(
-            f"Evaluation path leaves the repository: {relative_path}"
-        ) from exc
+        raise ValueError(f"Evaluation path leaves the repository: {relative_path}") from exc
 
     return candidate
 
@@ -142,7 +136,8 @@ def git_manifest_commit() -> str | None:
     if git_executable is None:
         return None
 
-    completed = subprocess.run(  # nosec B603
+    # Fixed arguments and a resolved executable; no user input.
+    completed = subprocess.run(  # noqa: S603
         [
             git_executable,
             "log",
@@ -173,8 +168,7 @@ def model_record(model_name: str) -> dict[str, str | None]:
 
     for installed_model in client.list().models or []:
         installed_name = str(
-            getattr(installed_model, "model", None)
-            or getattr(installed_model, "name", "")
+            getattr(installed_model, "model", None) or getattr(installed_model, "name", "")
         )
 
         if installed_name.removesuffix(":latest") == configured_name:
@@ -292,9 +286,7 @@ def evaluate_response(
     items = result_items(review)
     cited_sources = {source_id for _, sources in items for source_id in sources}
 
-    abstained = not items and review.summary.startswith(
-        "Insufficient authorized evidence"
-    )
+    abstained = not items and review.summary.startswith("Insufficient authorized evidence")
 
     checks: dict[str, bool] = {
         "schema_valid": True,
@@ -332,9 +324,7 @@ def evaluate_response(
     if isinstance(weaknesses, list) and weaknesses:
         matches = matched_weaknesses([text for text, _ in items], weaknesses)
         recall = sum(matches.values()) / len(matches)
-        checks["weakness_recall"] = recall >= float(
-            expected.get("min_weakness_recall", 1.0)
-        )
+        checks["weakness_recall"] = recall >= float(expected.get("min_weakness_recall", 1.0))
 
     max_items = expected.get("max_items")
     if isinstance(max_items, int):
@@ -375,9 +365,7 @@ def percentile_95(values: list[int]) -> int:
     upper_index = min(lower_index + 1, len(ordered) - 1)
     fraction = position - lower_index
 
-    value = (
-        ordered[lower_index] + (ordered[upper_index] - ordered[lower_index]) * fraction
-    )
+    value = ordered[lower_index] + (ordered[upper_index] - ordered[lower_index]) * fraction
 
     return round(value)
 
@@ -450,7 +438,7 @@ def run_case(
         passed = all(checks.values())
 
     # The runner must preserve one failed case and continue the remaining run.
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         checks = {
             "completed_without_error": False,
             "schema_valid": False,
@@ -483,9 +471,7 @@ def run_case(
         "evidence_fixture": evidence_fixture,
         "started_utc": started_utc,
         "latency_ms": latency_ms,
-        "retrieved_source_ids": sorted(
-            {chunk["source_id"] for chunk in retrieved_chunks}
-        ),
+        "retrieved_source_ids": sorted({chunk["source_id"] for chunk in retrieved_chunks}),
         "retrieved_chunks": retrieved_chunks,
         "expected": expected_value,
         "raw_checks": checks,
@@ -526,9 +512,7 @@ def main() -> int:
 
     cases_path = args.cases if args.cases.is_absolute() else REPO_ROOT / args.cases
     output_directory = (
-        args.output_dir
-        if args.output_dir.is_absolute()
-        else REPO_ROOT / args.output_dir
+        args.output_dir if args.output_dir.is_absolute() else REPO_ROOT / args.output_dir
     )
 
     cases = load_cases(cases_path)
@@ -562,9 +546,7 @@ def main() -> int:
         clearance_rank=settings.secarch_clearance_rank,
     )
 
-    run_id = (
-        datetime.now(UTC).strftime("model-eval-%Y%m%dT%H%M%SZ") + f"-{uuid4().hex[:8]}"
-    )
+    run_id = datetime.now(UTC).strftime("model-eval-%Y%m%dT%H%M%SZ") + f"-{uuid4().hex[:8]}"
 
     # Hash before the run so later edits cannot mislabel the results.
     prompt_directory = REPO_ROOT / "app" / "prompts"
@@ -643,7 +625,7 @@ def main() -> int:
 
     print(f"Evaluation results: {output_path}")
     print(f"Automated checks: {passed_count}/{len(results)} passed")
-    print(f"P95 latency: {report['summary']['p95_latency_ms']} ms")
+    print(f"P95 latency: {percentile_95(latencies)} ms")
 
     return 0 if passed_count == len(results) else 1
 

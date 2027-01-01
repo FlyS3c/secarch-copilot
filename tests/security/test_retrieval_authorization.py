@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import Any
+
 import chromadb
+import numpy as np
 import pytest
 
 from app.core.auth import UserContext
@@ -15,8 +19,8 @@ TEST_EMBEDDING = [1.0, 0.0, 0.0]
 
 @pytest.fixture
 def retrieval_service(
-    tmp_path,
-    monkeypatch,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> RetrievalService:
     """
     Create an isolated Chroma collection containing one allowed record
@@ -43,7 +47,7 @@ def retrieval_service(
             "deleted-01",
         ],
         documents=[QUERY_TEXT] * 6,
-        embeddings=[TEST_EMBEDDING] * 6,
+        embeddings=np.array([TEST_EMBEDDING] * 6, dtype=np.float32),
         metadatas=[
             {
                 "tenant": "portfolio-demo",
@@ -97,7 +101,7 @@ def retrieval_service(
         *,
         model: str,
         input: str,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         Return a fixed embedding so this test does not depend on Ollama.
         """

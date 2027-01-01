@@ -39,7 +39,7 @@ sources:
     approved_by: Glenn Merritt
     approved_at: 2026-09-04
     notes: "Raw PDF excluded from Git because of its size; retrieve from NIST."
-    
+
   - source_id: nist-ai-rmf-1-0
     title: "Artificial Intelligence Risk Management Framework (AI RMF 1.0)"
     publisher: "National Institute of Standards and Technology"

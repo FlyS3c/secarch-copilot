@@ -20,14 +20,9 @@ def build_abstention_threat_model(limitation: str) -> ThreatModel:
     """Return a safe result when no threat model can be produced."""
 
     return ThreatModel(
-        summary=(
-            "Insufficient authorized evidence was available to "
-            "complete the threat model."
-        ),
+        summary=("Insufficient authorized evidence was available to complete the threat model."),
         assumptions=[],
-        missing_information=[
-            "A system description that approved reference material can address."
-        ],
+        missing_information=["A system description that approved reference material can address."],
         assets=[],
         trust_boundaries=[],
         threats=[],

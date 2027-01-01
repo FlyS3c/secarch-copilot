@@ -65,9 +65,7 @@ class Finding(BaseModel):
         cleaned = value.strip()
 
         if not 20 <= len(cleaned) <= 1300:
-            raise ValueError(
-                "Risk and recommendation text must contain 20-1300 characters"
-            )
+            raise ValueError("Risk and recommendation text must contain 20-1300 characters")
 
         return cleaned
 
