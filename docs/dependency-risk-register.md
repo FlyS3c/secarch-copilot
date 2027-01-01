@@ -213,18 +213,20 @@ Immediate reconsideration triggers:
 
 ## 2027-01-01 review
 
-**Status: draft. The maintainer has not yet made a decision.** Until then, the
-current exceptions still expire on 2027-01-11.
+**Decision: renewed.** On 2027-01-01 the maintainer approved renewing the
+ChromaDB and orjson exceptions to 2027-01-31, for controlled local
+demonstrations only.
 
 | Field | Value |
 |---|---|
 | Review date | 2027-01-01 |
-| Current deadline | 2027-01-11 |
+| Previous deadline | 2027-01-11 |
+| Next review deadline | 2027-01-31 |
 | Overdue | No |
 | Owner | Project maintainer |
 | ChromaDB | `1.5.9`, still the latest release (2026-05-05) |
 | orjson | `3.13.0`, still the latest release (2026-10-07) |
-| Decision | Pending |
+| Decision | Renewed to 2027-01-31 |
 
 ### Findings
 
@@ -258,9 +260,9 @@ stay installed and vulnerable, so these findings are not false positives.
   in `app` or `scripts`.
 - The container still runs as the non-root `secarch` user.
 
-### Options for the maintainer
+### Options considered
 
-1. **Renew for 30 days, to 2027-01-31 (recommended).** Same scope: controlled
+1. **Renew for 30 days, to 2027-01-31 (chosen).** Same scope: controlled
    local demonstrations with public or synthetic data. Production,
    internet-facing and multi-user use stay prohibited.
 2. **Let the exceptions expire** and stop using the application until fixes
@@ -268,5 +270,5 @@ stay installed and vulnerable, so these findings are not false positives.
 3. **Replace ChromaDB.** This would also remove `orjson` from the runtime
    dependencies. It is the lasting solution if no fix is released.
 
-If the exceptions are renewed, update the expiry date in this section, in
-`.github/workflows/quality.yml` and in `docs/production-readiness.md`.
+The reconsideration triggers from the 2026-12-12 review still apply, with the
+new deadline of 2027-01-31.
