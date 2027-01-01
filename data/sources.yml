@@ -16,10 +16,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: true
+    approved: false
     approved_by: Glenn Merritt
     approved_at: 2026-09-04
-    notes: "Reviewed as an authoritative public application-security source."
+    notes: "Reviewed as an authoritative public application-security source. Replaced on 2027-01-01 by owasp-authentication-cheat-sheet-2027-01-01."
 
   - source_id: nist-sp-800-53-rev5
     title: "Security and Privacy Controls for Information Systems and Organizations"
@@ -170,10 +170,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: true
+    approved: false
     approved_by: Glenn Merritt
     approved_at: 2026-09-05
-    notes: "Reviewed as authoritative public cloud-security architecture guidance."
+    notes: "Reviewed as authoritative public cloud-security architecture guidance. Replaced on 2027-01-01 by owasp-secure-cloud-architecture-cheat-sheet-2027-01-01."
 
   - source_id: owasp-threat-modeling-cheat-sheet
     title: "OWASP Threat Modeling Cheat Sheet"
@@ -190,10 +190,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: true
+    approved: false
     approved_by: Glenn Merritt
     approved_at: 2026-09-05
-    notes: "Reviewed as authoritative public guidance for application decomposition, threat identification, mitigation, and validation."
+    notes: "Reviewed as authoritative public guidance for application decomposition, threat identification, mitigation, and validation. Replaced on 2027-01-01 by owasp-threat-modeling-cheat-sheet-2027-01-01."
 
   - source_id: nist-sp-800-228-upd1
     title: "Guidelines for API Protection for Cloud-Native Systems"
@@ -209,10 +209,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed for API protection and authorization."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed as guidance for API protection and authorization."
 
   - source_id: nist-sp-800-63b-4
     title: "Digital Identity Guidelines: Authentication and Authenticator Management"
@@ -228,10 +228,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed for sign-in strength and authenticator rules."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed as guidance for sign-in strength and authenticator rules."
 
   - source_id: nist-sp-800-34r1
     title: "Contingency Planning Guide for Federal Information Systems"
@@ -247,10 +247,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed for backup, recovery and contingency planning."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed as guidance for backup, recovery and contingency planning."
 
   - source_id: owasp-authorization-cheat-sheet
     title: "OWASP Authorization Cheat Sheet"
@@ -267,10 +267,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed for permission checks in applications and APIs."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed as guidance for permission checks in applications and APIs."
 
   - source_id: owasp-transport-layer-security-cheat-sheet
     title: "OWASP Transport Layer Security Cheat Sheet"
@@ -287,10 +287,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed for encrypted connections and certificates."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed as guidance for encrypted connections and certificates."
 
   - source_id: owasp-secrets-management-cheat-sheet
     title: "OWASP Secrets Management Cheat Sheet"
@@ -307,10 +307,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed for storing and rotating secrets."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed as guidance for storing and rotating secrets."
 
   - source_id: owasp-multi-tenant-security-cheat-sheet
     title: "OWASP Multi Tenant Security Cheat Sheet"
@@ -327,10 +327,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed for separating customers in a shared system."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed as guidance for separating customers in a shared system."
 
   - source_id: owasp-logging-cheat-sheet
     title: "OWASP Logging Cheat Sheet"
@@ -347,10 +347,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed for security events and log protection."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed as guidance for security events and log protection."
 
   - source_id: owasp-authentication-cheat-sheet-2027-01-01
     title: "OWASP Authentication Cheat Sheet"
@@ -367,10 +367,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed replacement for owasp-authentication-cheat-sheet. Set the old record to approved: false when approving this one."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed. Replaces owasp-authentication-cheat-sheet."
 
   - source_id: owasp-secure-cloud-architecture-cheat-sheet-2027-01-01
     title: "OWASP Secure Cloud Architecture Cheat Sheet"
@@ -387,10 +387,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed replacement for owasp-secure-cloud-architecture-cheat-sheet. Set the old record to approved: false when approving this one."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed. Replaces owasp-secure-cloud-architecture-cheat-sheet."
 
   - source_id: owasp-threat-modeling-cheat-sheet-2027-01-01
     title: "OWASP Threat Modeling Cheat Sheet"
@@ -407,10 +407,10 @@ sources:
     tenant: portfolio-demo
     allowed_roles: [security-architect, security-engineer]
     classification: "public"
-    approved: false
-    approved_by: null
-    approved_at: null
-    notes: "Proposed replacement for owasp-threat-modeling-cheat-sheet. Set the old record to approved: false when approving this one."
+    approved: true
+    approved_by: Glenn Merritt
+    approved_at: 2027-01-01
+    notes: "Reviewed. Replaces owasp-threat-modeling-cheat-sheet."
 
   - source_id: sabsa-r100-security-services-catalogue
     title: "SABSA Security Services Catalogue"

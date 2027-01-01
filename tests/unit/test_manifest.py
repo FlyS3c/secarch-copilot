@@ -103,7 +103,7 @@ def test_tracked_manifest_keeps_every_source() -> None:
     manifest = load_manifest(path)
 
     assert len(manifest.sources) == path.read_text(encoding="utf-8").count("source_id:")
-    assert "owasp-threat-modeling-cheat-sheet" in {
+    assert "owasp-threat-modeling-cheat-sheet-2027-01-01" in {
         source.source_id for source in manifest.sources if source.approved
     }
 

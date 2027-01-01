@@ -22,9 +22,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--cases", type=Path, default=REPO_ROOT / "eval" / "detection_cases.jsonl")
     args = parser.parse_args()
 
-    lines = (REPO_ROOT / "eval" / "detection_cases.jsonl").read_text(encoding="utf-8")
+    lines = args.cases.read_text(encoding="utf-8")
     cases = [json.loads(line) for line in lines.splitlines()]
     items = [(case["label"], case["statement"]) for case in cases]
     wanted = {(check_id, case["statement"]) for case in cases for check_id in case["expected"]}

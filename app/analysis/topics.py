@@ -37,6 +37,8 @@ class SecurityCheck:
     # A match must contain a term from every group. This stops the model from
     # reading a weakness into a neutral statement.
     required_terms: tuple[tuple[str, ...], ...]
+    # A statement with one of these terms describes a protection, not the weakness.
+    excluded_terms: tuple[str, ...] = ()
     # True when the check itself is about administrator access.
     affects_admin_access: bool = False
 
@@ -157,10 +159,10 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 category="elevation-of-privilege",
                 directly_usable=False,
                 evidence_query=(
-                    "Employ least privilege and restrict privileged accounts to "
-                    "the access needed for assigned tasks"
+                    "Restrict privileged accounts to specific personnel and review the privileges "
+                    "assigned to them"
                 ),
-                evidence_terms=("least privilege", "privileged account"),
+                evidence_terms=("privileged account",),
                 required_terms=(
                     (
                         "full",
@@ -230,6 +232,152 @@ TOPICS: tuple[SecurityTopic, ...] = (
         ),
     ),
     SecurityTopic(
+        title="Application and API access",
+        open_question=(
+            "How does each API check who is calling and whether they may use that record?"
+        ),
+        checks=(
+            SecurityCheck(
+                check_id="unauthenticated-api",
+                condition=(
+                    "an API, endpoint, or service can be used without signing in or "
+                    "proving who is calling"
+                ),
+                labels=(
+                    "Component",
+                    "Integration",
+                    "Network boundary",
+                    "Data flow",
+                ),
+                category="spoofing",
+                directly_usable=True,
+                evidence_query=(
+                    "Unauthenticated API endpoints: require authentication and authorization "
+                    "for all API requests"
+                ),
+                evidence_terms=(
+                    "broken authentication",
+                    "authentication tokens",
+                    "missing, incorrect",
+                ),
+                required_terms=(
+                    (
+                        "without authentication",
+                        "without signing",
+                        "without sign-in",
+                        "without login",
+                        "without logging in",
+                        "without a login",
+                        "without credentials",
+                        "no authentication",
+                        "no login",
+                        "no sign-in",
+                        "no credentials",
+                        "unauthenticated",
+                        "not authenticated",
+                        "anonymous",
+                        "anyone",
+                        "does not check who",
+                        "open to all",
+                    ),
+                ),
+            ),
+            SecurityCheck(
+                check_id="missing-permission-check",
+                condition=(
+                    "users can reach records or functions that are not theirs, or "
+                    "permissions are not checked"
+                ),
+                labels=(
+                    "Component",
+                    "Identity",
+                    "Data flow",
+                    "Data",
+                ),
+                category="elevation-of-privilege",
+                directly_usable=True,
+                evidence_query=(
+                    "Authorization: validate permissions on every request and check access "
+                    "to each object"
+                ),
+                evidence_terms=(
+                    "*specific* object",
+                    "permissions on every request",
+                    "permission on every request",
+                ),
+                required_terms=(
+                    (
+                        "other users",
+                        "another user",
+                        "other customers",
+                        "another customer",
+                        "other patients",
+                        "any record",
+                        "any user",
+                        "any customer",
+                        "any account",
+                        "all records",
+                        "without checking",
+                        "without a permission",
+                        "without permission",
+                        "without authorization",
+                        "no authorization",
+                        "no permission",
+                        "permissions are not",
+                        "permission is not",
+                        "not checked",
+                        "does not check",
+                        "not authorized",
+                        "of other",
+                        "other people",
+                        "changing the",
+                        "editing the",
+                        "guess",
+                    ),
+                ),
+            ),
+            SecurityCheck(
+                check_id="shared-tenant-data",
+                condition=(
+                    "data of different customers or tenants is stored together without "
+                    "being separated"
+                ),
+                labels=(
+                    "Component",
+                    "Network boundary",
+                    "Data",
+                    "Data flow",
+                ),
+                category="information-disclosure",
+                directly_usable=False,
+                evidence_query=(
+                    "Multi-tenant data isolation: prevent one tenant from reading the data "
+                    "of another tenant"
+                ),
+                evidence_terms=("tenant",),
+                required_terms=(
+                    (
+                        "shared",
+                        "same",
+                        "together",
+                        "mixed",
+                        "common",
+                        "not separated",
+                        "no separation",
+                        "without separation",
+                        "not isolated",
+                        "no isolation",
+                        "without isolation",
+                        "no tenant",
+                        "one table",
+                        "one database",
+                    ),
+                    ("tenant", "customer", "client", "compan", "organi", "subscriber", "partner"),
+                ),
+            ),
+        ),
+    ),
+    SecurityTopic(
         title="Service credentials and secrets",
         open_question=("Where are service credentials stored, and how often are they replaced?"),
         checks=(
@@ -240,16 +388,9 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 category="spoofing",
                 directly_usable=False,
                 evidence_query=(
-                    "Manage system authenticators by establishing lifetime "
-                    "restrictions and reuse conditions, and by changing or "
-                    "refreshing authenticators"
+                    "Automated rotation of long-lived secrets and short-lived dynamic credentials"
                 ),
-                evidence_terms=(
-                    "refreshing authenticators",
-                    "authenticator management",
-                    "lifetime",
-                    "changing or refreshing",
-                ),
+                evidence_terms=("rotat", "refreshing authenticators"),
                 required_terms=(
                     (
                         "long-lived",
@@ -285,15 +426,10 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 category="information-disclosure",
                 directly_usable=False,
                 evidence_query=(
-                    "No embedded unencrypted static authenticators in "
-                    "applications or scripts; store secrets in a secrets manager"
+                    "No embedded static authenticators: never hardcode passwords, keys, or secrets "
+                    "in applications, scripts, or source code"
                 ),
-                evidence_terms=(
-                    "embedded",
-                    "secrets manage",
-                    "hard-coded",
-                    "hardcoded",
-                ),
+                evidence_terms=("embedded unencrypted", "hardcod", "hard-cod", "hard cod"),
                 required_terms=(
                     (
                         "embedded",
@@ -441,7 +577,96 @@ TOPICS: tuple[SecurityTopic, ...] = (
                     "objects and serve them through authorized requests"
                 ),
                 evidence_terms=("object storage", "public access", "publicly"),
-                required_terms=(("public", "anonymous", "open", "unauthenticated", "anyone"),),
+                required_terms=(
+                    ("public", "anonymous", "open", "unauthenticated", "anyone"),
+                    (
+                        "storage",
+                        "bucket",
+                        "blob",
+                        "container",
+                        "file",
+                        "folder",
+                        "share",
+                        "drive",
+                        "database",
+                        "backup",
+                        "archive",
+                        "data",
+                        "document",
+                        "record",
+                        "image",
+                        "photo",
+                        "object",
+                    ),
+                ),
+            ),
+            SecurityCheck(
+                check_id="unencrypted-storage",
+                condition=("stored data, a disk, or a backup is not encrypted"),
+                labels=(
+                    "Component",
+                    "Data",
+                    "Data flow",
+                ),
+                category="information-disclosure",
+                directly_usable=False,
+                evidence_query=(
+                    "Protection of information at rest: encrypt stored data and backups"
+                ),
+                evidence_terms=("at rest",),
+                required_terms=(
+                    (
+                        "unencrypted",
+                        "not encrypted",
+                        "without encryption",
+                        "no encryption",
+                        "cleartext",
+                        "clear text",
+                        "plain text",
+                        "plaintext",
+                    ),
+                ),
+            ),
+            SecurityCheck(
+                check_id="outdated-encryption",
+                condition=(
+                    "a connection uses an old or weak encryption version such as SSL, TLS "
+                    "1.0, or TLS 1.1"
+                ),
+                labels=(
+                    "Integration",
+                    "Network boundary",
+                    "Component",
+                    "Data flow",
+                ),
+                category="information-disclosure",
+                directly_usable=False,
+                evidence_query=(
+                    "TLS protocol versions: support only strong protocols and disable "
+                    "deprecated TLS versions"
+                ),
+                evidence_terms=(
+                    "tls 1.3",
+                    "tls 1.2",
+                ),
+                required_terms=(
+                    (
+                        "ssl",
+                        "sslv2",
+                        "sslv3",
+                        "tls 1.0",
+                        "tls 1.1",
+                        "tls1.0",
+                        "tls1.1",
+                        "tlsv1.0",
+                        "tlsv1.1",
+                        "weak cipher",
+                        "old cipher",
+                        "outdated encryption",
+                        "old encryption",
+                        "weak encryption",
+                    ),
+                ),
             ),
         ),
     ),
@@ -536,12 +761,188 @@ TOPICS: tuple[SecurityTopic, ...] = (
         open_question=(
             "Which security events are logged, who reviews them, and what triggers an alert?"
         ),
+        checks=(
+            SecurityCheck(
+                check_id="missing-logging",
+                condition=("a sign-in, event, or action is not logged, or nobody reviews the logs"),
+                labels=(
+                    "Component",
+                    "Identity",
+                    "Data",
+                    "Data flow",
+                ),
+                category="repudiation",
+                directly_usable=False,
+                evidence_query=(
+                    "Which events to log: authentication failures, authorization failures, and "
+                    "use of administrative privileges"
+                ),
+                evidence_terms=(
+                    "event logging",
+                    "failures are logged",
+                    "administrative privileges",
+                    "log review",
+                ),
+                required_terms=(
+                    (
+                        "no log",
+                        "no audit",
+                        "no monitoring",
+                        "no alert",
+                        "not logged",
+                        "not log",
+                        "not monitored",
+                        "not recorded",
+                        "not reviewed",
+                        "never reviewed",
+                        "nobody reviews",
+                        "no one reviews",
+                        "nobody checks",
+                        "logging is off",
+                        "logging off",
+                        "logging disabled",
+                        "logging turned off",
+                        "without logging",
+                        "without audit",
+                        "without monitoring",
+                        "unmonitored",
+                        "unlogged",
+                    ),
+                ),
+            ),
+            SecurityCheck(
+                check_id="editable-logs",
+                condition=("someone is able to change or delete log entries"),
+                labels=(
+                    "Component",
+                    "Identity",
+                    "Data",
+                    "Data flow",
+                ),
+                category="repudiation",
+                directly_usable=False,
+                evidence_query=(
+                    "Protection of audit information: protect logs from unauthorized "
+                    "access, modification, and deletion"
+                ),
+                evidence_terms=(
+                    "protection of audit",
+                    "tamper",
+                    "modification, and deletion",
+                    "modification and deletion",
+                ),
+                excluded_terms=("nobody can", "no one can", "write-once", "immutable"),
+                required_terms=(
+                    (
+                        "can edit",
+                        "can change",
+                        "can delete",
+                        "can modify",
+                        "can alter",
+                        "can clear",
+                        "can erase",
+                        "can overwrite",
+                        "can be edited",
+                        "can be changed",
+                        "can be deleted",
+                        "can be modified",
+                        "can be altered",
+                        "can be cleared",
+                        "can be erased",
+                        "can be overwritten",
+                        "editable",
+                        "writable",
+                        "delete access",
+                        "write access",
+                        "not protected",
+                        "unprotected",
+                    ),
+                ),
+            ),
+        ),
     ),
     SecurityTopic(
         title="Resilience and recovery",
         open_question=(
             "How are backups tested, and how does the system handle overload or "
             "the loss of a dependency?"
+        ),
+        checks=(
+            SecurityCheck(
+                check_id="untested-backup",
+                condition=("backups are missing or untested"),
+                labels=(
+                    "Component",
+                    "Data",
+                    "Data flow",
+                ),
+                category="denial-of-service",
+                directly_usable=False,
+                evidence_query=(
+                    "Test backup information to verify media reliability and information "
+                    "integrity by restoring it"
+                ),
+                evidence_terms=("backup",),
+                required_terms=(
+                    (
+                        "no backup",
+                        "not backed up",
+                        "never backed up",
+                        "without backup",
+                        "without a backup",
+                        "backups off",
+                        "backup off",
+                        "backups disabled",
+                        "backups missing",
+                        "not tested",
+                        "never tested",
+                        "untested",
+                        "no restore test",
+                        "never restored",
+                        "not been tested",
+                        "restore never",
+                        "restores never",
+                    ),
+                ),
+            ),
+            SecurityCheck(
+                check_id="single-point-of-failure",
+                condition=("a component runs as a single copy with no failover or spare"),
+                labels=(
+                    "Component",
+                    "Integration",
+                    "Network boundary",
+                ),
+                category="denial-of-service",
+                directly_usable=False,
+                evidence_query=(
+                    "High availability: redundancy and failover for critical servers and databases"
+                ),
+                evidence_terms=(
+                    "redundancy and failover",
+                    "redundant components",
+                    "redundancy in critical",
+                ),
+                required_terms=(
+                    (
+                        "single",
+                        "only one",
+                        "one server",
+                        "one instance",
+                        "one copy",
+                        "no failover",
+                        "no replica",
+                        "no redundan",
+                        "no standby",
+                        "no spare",
+                        "not redundant",
+                        "without failover",
+                        "without redundan",
+                        "without a spare",
+                        "without standby",
+                    ),
+                ),
+            ),
         ),
     ),
 )

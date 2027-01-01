@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.models.responses import Citation, Threat, ThreatModel
+from app.models.responses import MAX_ITEMS, Citation, Threat, ThreatModel
 
 
 def valid_threat() -> Threat:
@@ -53,9 +53,9 @@ def test_unknown_threat_category_is_rejected() -> None:
         Threat.model_validate(data)
 
 
-def test_more_than_fifteen_threats_are_rejected() -> None:
+def test_too_many_threats_are_rejected() -> None:
     data = valid_threat_model().model_dump()
-    data["threats"] = [valid_threat().model_dump() for _ in range(16)]
+    data["threats"] = [valid_threat().model_dump() for _ in range(MAX_ITEMS + 1)]
 
     with pytest.raises(ValidationError):
         ThreatModel.model_validate(data)

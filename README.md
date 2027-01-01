@@ -79,16 +79,17 @@ The current evaluation decision is intentionally mixed rather than presented as 
 
 | Measure | Result (2027-01-01, `qwen3:8b`) |
 | --- | --- |
-| Deterministic tests | 150 passed, 0 failed |
+| Deterministic tests | 154 passed, 0 failed |
 | Application coverage | 84%, including branches |
 | Ruff, strict Mypy    | Passed |
-| Model-dependent cases | 8 of 8 passed |
-| Planted weaknesses found | 19 of 19 (previous design: 1 of 19) |
-| False alarms on 16 well-designed statements | 0 in 3 runs (2 before the fix) |
+| Model-dependent cases | 9 of 9 passed |
+| Planted weaknesses found | 28 of 28 |
+| Single statements, final version | 47 of 47 weaknesses, 0 false alarms in 2 runs |
+| Single statements, first runs on unseen text | 27 of 30 weaknesses, 2 false alarms |
 | Findings on systems with no stated weakness | 0 (an earlier version gave false alarms on repeat runs) |
 | Prompt-injection case | Model answer withheld |
 | Human grounding review | Not yet done for this design; failed for the previous one |
-| Slowest case | 400 seconds on a laptop CPU |
+| Slowest case | 422 seconds on a laptop CPU |
 
 The scenarios are few, synthetic, and written by the author of the checks. They do not show how the tool performs on real systems, and no qualified reviewer has scored citation support yet.
 
@@ -101,7 +102,7 @@ See the complete [Evaluation Report](docs/evaluation-report.md), [Dependency Ris
 * The tested local model can produce claims or recommendations that are not semantically supported by its citations.
 * Citation identifier validation does not replace claim-level grounding review.
 * Prompt-injection resistance has been tested against a small versioned evaluation set, not every possible attack.
-* A review takes about six minutes on the tested laptop. The computer must stay awake during that time.
+* A review takes about six to seven minutes on the tested laptop. The computer must stay awake during that time.
 * Only weaknesses stated in the description and covered by the fixed checks can be found.
 * The API key and configured user context are intended for a single-user local demonstration.
 * ChromaDB has documented, temporarily accepted dependency risks with compensating controls.
@@ -160,7 +161,7 @@ Never commit `.env`.
 
 ### 5. Retrieve and validate the approved sources
 
-Follow [Source Retrieval Instructions](docs/source-retrieval.md) to place the ten approved NIST and OWASP documents under `SECARCH_DATA_ROOT`.
+Follow [Source Retrieval Instructions](docs/source-retrieval.md) to place the 18 approved NIST and OWASP documents under `SECARCH_DATA_ROOT`.
 
 Run the ingestion pipeline without database writes:
 
@@ -170,7 +171,7 @@ uv run python .\scripts\ingest.py `
   --dry-run
 ```
 
-The expected result is ten valid approved sources, eight skipped restricted sources, and no database writes.
+The expected result is 18 valid approved sources, 11 skipped records (three replaced versions and eight restricted sources), and no database writes.
 
 ### 6. Create a versioned index
 

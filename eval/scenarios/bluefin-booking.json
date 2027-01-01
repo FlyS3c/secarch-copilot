@@ -1,0 +1,30 @@
+{
+  "system_name": "Bluefin Booking Platform",
+  "purpose": "Allow fictional hotels to manage room bookings and guest details in one shared cloud application, and let partner travel sites search and book rooms through an API.",
+  "components": [
+    "Hotel staff web application",
+    "Booking API (guests can open other guests' bookings by changing the booking number)",
+    "Single PostgreSQL server with no failover",
+    "Nightly database backup (restore never tested)",
+    "Public booking search page"
+  ],
+  "data_classes": [
+    "Fictional guest names and passport numbers",
+    "Bookings of all hotels stored in one table with no tenant separation",
+    "Backup files (not encrypted)",
+    "Application logs that support staff can edit"
+  ],
+  "identities": [
+    "Hotel receptionist (single sign-on with MFA)",
+    "Platform administrator (actions are not logged)"
+  ],
+  "integrations": [
+    "Partner travel site API that accepts calls without authentication",
+    "Payment provider (tokenized cards)",
+    "Older hotel booking terminals over TLS 1.0"
+  ],
+  "network_boundaries": [
+    "Internet to web application over HTTPS",
+    "Web application to database over a private network"
+  ]
+}

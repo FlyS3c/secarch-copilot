@@ -30,3 +30,61 @@
 {"label": "Network boundary", "statement": "Internet to public marketing website over HTTPS", "expected": []}
 {"label": "Network boundary", "statement": "Separate network segments for web, application, and data tiers", "expected": []}
 {"label": "Integration", "statement": "Partner file transfer over SFTP", "expected": []}
+{"label": "Component", "statement": "Inventory API (callable without authentication)", "expected": ["unauthenticated-api"]}
+{"label": "Integration", "statement": "Shipping webhook that accepts requests from anyone", "expected": ["unauthenticated-api"]}
+{"label": "Component", "statement": "Invoice API (any user can open any invoice by changing the ID)", "expected": ["missing-permission-check"]}
+{"label": "Identity", "statement": "Student (can view grades of other students by editing the link)", "expected": ["missing-permission-check"]}
+{"label": "Component", "statement": "One database table holds every customer's orders with no separation", "expected": ["shared-tenant-data"]}
+{"label": "Data", "statement": "Tenant records mixed together in the same storage folder", "expected": ["shared-tenant-data"]}
+{"label": "Data", "statement": "Payroll files (not encrypted on disk)", "expected": ["unencrypted-storage"]}
+{"label": "Component", "statement": "Backup drive without encryption", "expected": ["unencrypted-storage"]}
+{"label": "Integration", "statement": "Bank connection using TLS 1.0", "expected": ["outdated-encryption"]}
+{"label": "Network boundary", "statement": "Browser to portal over SSLv3", "expected": ["outdated-encryption"]}
+{"label": "Component", "statement": "Payment service (failed sign-ins are not logged)", "expected": ["missing-logging"]}
+{"label": "Identity", "statement": "Administrator (actions are not recorded)", "expected": ["missing-logging"]}
+{"label": "Data", "statement": "Audit logs that administrators can delete", "expected": ["editable-logs"]}
+{"label": "Component", "statement": "Log server where every application has write access to old entries", "expected": ["editable-logs"]}
+{"label": "Component", "statement": "Customer database (backups never tested)", "expected": ["untested-backup"]}
+{"label": "Data", "statement": "Contract archive with no backup", "expected": ["untested-backup"]}
+{"label": "Component", "statement": "Single database server with no failover", "expected": ["single-point-of-failure"]}
+{"label": "Integration", "statement": "Only one internet provider, no spare line", "expected": ["single-point-of-failure"]}
+{"label": "Component", "statement": "Orders API (requires a signed token on every call)", "expected": []}
+{"label": "Component", "statement": "Public product catalogue API (read-only, sign-in required for changes)", "expected": []}
+{"label": "Identity", "statement": "Customer (can only see their own orders, checked on every request)", "expected": []}
+{"label": "Component", "statement": "Separate database for each customer", "expected": []}
+{"label": "Data", "statement": "Tenant records isolated with row-level security", "expected": []}
+{"label": "Data", "statement": "Medical images (encrypted at rest with managed keys)", "expected": []}
+{"label": "Component", "statement": "Encrypted backup storage", "expected": []}
+{"label": "Integration", "statement": "Payroll provider over TLS 1.3", "expected": []}
+{"label": "Network boundary", "statement": "Legacy clients blocked, TLS 1.2 or newer required", "expected": []}
+{"label": "Component", "statement": "Central log platform with daily review", "expected": []}
+{"label": "Data", "statement": "Audit logs in write-once storage that nobody can change", "expected": []}
+{"label": "Component", "statement": "Database with daily backups, restore tested every quarter", "expected": []}
+{"label": "Component", "statement": "Web servers in two regions with automatic failover", "expected": []}
+{"label": "Data", "statement": "Audit logs", "expected": []}
+{"label": "Data", "statement": "Customer backups", "expected": []}
+{"label": "Component", "statement": "Single sign-on service", "expected": []}
+{"label":"Component","statement":"Reporting endpoint with no login","expected":["unauthenticated-api"]}
+{"label":"Data flow","statement":"Mobile app calls the pricing service without credentials","expected":["unauthenticated-api"]}
+{"label":"Component","statement":"Claims portal where a customer can open claims belonging to another customer","expected":["missing-permission-check"]}
+{"label":"Component","statement":"Document API (permissions are not checked per file)","expected":["missing-permission-check"]}
+{"label":"Component","statement":"Shared search index for all clients, no isolation between them","expected":["shared-tenant-data"]}
+{"label":"Data","statement":"Employee health forms stored as plain text","expected":["unencrypted-storage"]}
+{"label":"Integration","statement":"Fax gateway that only supports TLS 1.1","expected":["outdated-encryption"]}
+{"label":"Component","statement":"File server with no audit trail","expected":["missing-logging"]}
+{"label":"Component","statement":"Alerts go to a mailbox nobody reviews","expected":["missing-logging"]}
+{"label":"Identity","statement":"Developer (can clear the security logs)","expected":["editable-logs"]}
+{"label":"Component","statement":"Ticket system that is not backed up","expected":["untested-backup"]}
+{"label":"Component","statement":"Message queue on one server without a standby","expected":["single-point-of-failure"]}
+{"label":"Component","statement":"Public status page","expected":[]}
+{"label":"Component","statement":"Booking API (each request checks that the caller owns the record)","expected":[]}
+{"label":"Component","statement":"Shared file service","expected":[]}
+{"label":"Data","statement":"Backup files encrypted with a customer key","expected":[]}
+{"label":"Integration","statement":"Tax office connection over mutual TLS","expected":[]}
+{"label":"Identity","statement":"Administrator (every action recorded and reviewed weekly)","expected":[]}
+{"label":"Component","statement":"Single-page web application","expected":[]}
+{"label":"Component","statement":"Log collector","expected":[]}
+{"label":"Component","statement":"Database cluster with three replicas","expected":[]}
+{"label":"Data","statement":"Customer records","expected":[]}
+{"label": "Component", "statement": "Public booking search page", "expected": []}
+{"label": "Component", "statement": "Shared folder with invoices that is open to the public", "expected": ["public-storage"]}

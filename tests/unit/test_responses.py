@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from app.models.responses import ArchitectureReview
+from app.models.responses import MAX_ITEMS, ArchitectureReview
 
 
 def valid_finding(number: int = 1) -> dict[str, Any]:
@@ -66,9 +66,9 @@ def test_unexpected_field_is_rejected() -> None:
         ArchitectureReview.model_validate(payload)
 
 
-def test_more_than_fifteen_findings_are_rejected() -> None:
+def test_too_many_findings_are_rejected() -> None:
     payload = valid_review()
-    payload["findings"] = [valid_finding(number) for number in range(1, 17)]
+    payload["findings"] = [valid_finding(number) for number in range(1, MAX_ITEMS + 2)]
 
     with pytest.raises(ValidationError):
         ArchitectureReview.model_validate(payload)
