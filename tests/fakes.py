@@ -10,7 +10,6 @@ from app.retrieval.service import RetrievedChunk
 GOOD_FINDING = {
     "weakness": "The administrator signs in with only a password.",
     "impact": "An attacker who steals it could control the system.",
-    "severity": "high",
     "recommendation": "Require multifactor authentication for administrators.",
 }
 

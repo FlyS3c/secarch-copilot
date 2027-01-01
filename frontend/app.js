@@ -142,6 +142,11 @@ function renderFindings(findings) {
             `Finding ${finding.finding_id}`,
             finding.severity
         );
+        addLabeledParagraph(
+            card,
+            "Why this severity",
+            finding.severity_reason
+        );
 
         addLabeledParagraph(card, "Topic", finding.topic);
         addLabeledParagraph(
@@ -189,6 +194,11 @@ function renderThreats(threats) {
             card,
             `Threat ${threat.threat_id}`,
             threat.severity
+        );
+        addLabeledParagraph(
+            card,
+            "Why this severity",
+            threat.severity_reason
         );
 
         addLabeledParagraph(

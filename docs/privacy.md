@@ -53,7 +53,7 @@ Audit metadata may include items such as:
 
 * Request identifiers and timestamps
 * Workflow and authorization decisions
-* Referenced source identifiers
+* Referenced source identifiers and the name of the evidence index
 * Retrieval and result counts
 * Processing latency
 * Error categories

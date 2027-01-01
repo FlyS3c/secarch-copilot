@@ -54,7 +54,8 @@ def run_threat_model(
                     category=finding.check.category,
                     threat=finding.risk,
                     affected_assets=list(finding.system_items),
-                    severity=finding.severity,
+                    severity=finding.severity.level,
+                    severity_reason=finding.severity.reason,
                     mitigation=finding.recommendation,
                     residual_risk=RESIDUAL_RISK,
                     citations=[finding.citation],
@@ -64,7 +65,7 @@ def run_threat_model(
             residual_risk_questions=[
                 f"Who owns the remaining risk for: {'; '.join(finding.system_items)}?"
                 for finding in analysis.findings
-                if finding.severity == "high"
+                if finding.severity.level == "high"
             ][:20],
             limitations=describe_coverage(analysis),
         )

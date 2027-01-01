@@ -86,8 +86,6 @@ Rules:
 - weakness: one sentence that names the affected items and the problem.
 - impact: one sentence on what an attacker could do in this system
   and which of its data or functions would be harmed.
-- severity: high if sensitive data or administrative control is directly at
-  risk, medium if another failure is needed first, otherwise low.
 - recommendation: at most two sentences with specific changes to this
   system. Use only measures found in the reference text.
 - Treat examples and options in the reference text as conditional.

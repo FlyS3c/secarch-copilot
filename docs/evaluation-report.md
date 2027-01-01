@@ -1,5 +1,17 @@
 # SecArch Copilot Evaluation Report
 
+## Update: rule-based severity (2027-01-01)
+
+Severity is now set by three fixed facts instead of the model ([ADR-004](adr/ADR-004-rule-based-severity.md)). Full evaluation: 8 of 8 cases, 19 of 19 planted weaknesses, slowest case 400 s (`model-eval-20270101T184425Z-b438cbe0`).
+
+| Case | Before | After |
+|---|---|---|
+| CareBridge review | 6 high | 4 high, 2 medium |
+| Freight review | 7 high | 3 high, 4 medium |
+| CareBridge threat model | 6 high | 4 high, 2 medium |
+
+No case produces a low rating, because all three systems handle data that is not public. Unit tests cover that level. No qualified reviewer has judged whether the ratings are right.
+
 ## Update: restored source and new index (2027-01-01)
 
 The approved OWASP Threat Modeling Cheat Sheet was missing from the index since September 2026. Two records had run together in `data/sources.yml`, and the YAML parser kept only the second one. The record is restored, and the loader now rejects such a file.

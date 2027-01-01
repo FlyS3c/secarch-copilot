@@ -27,6 +27,9 @@ class SecurityCheck:
     condition: str
     labels: tuple[ItemLabel, ...]
     category: ThreatCategory
+    # True when the weakness alone gives an attacker a way in or exposes data.
+    # False when something else must fail first, such as a leaked key.
+    directly_usable: bool
     # Searched against the approved corpus. Fixed text, never user input.
     evidence_query: str
     # Passages with one of these terms are preferred over merely similar ones.
@@ -34,6 +37,8 @@ class SecurityCheck:
     # A match must contain a term from every group. This stops the model from
     # reading a weakness into a neutral statement.
     required_terms: tuple[tuple[str, ...], ...]
+    # True when the check itself is about administrator access.
+    affects_admin_access: bool = False
 
 
 AI_TERMS = (
@@ -72,6 +77,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 ),
                 labels=("Identity",),
                 category="spoofing",
+                directly_usable=True,
                 evidence_query=(
                     "Implement multi-factor authentication for access to user accounts"
                 ),
@@ -107,6 +113,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 condition="one account is shared by several people",
                 labels=("Identity",),
                 category="repudiation",
+                directly_usable=False,
                 evidence_query=(
                     "Shared or group accounts: require users to be individually "
                     "authenticated and uniquely identified"
@@ -148,6 +155,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 condition=("an identity has full, unrestricted, or permanent (standing) access"),
                 labels=("Identity",),
                 category="elevation-of-privilege",
+                directly_usable=False,
                 evidence_query=(
                     "Employ least privilege and restrict privileged accounts to "
                     "the access needed for assigned tasks"
@@ -184,6 +192,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 condition="an account stays active after it is no longer needed",
                 labels=("Identity",),
                 category="elevation-of-privilege",
+                directly_usable=False,
                 evidence_query=(
                     "Disable accounts when users are terminated or accounts are "
                     "no longer associated with a user"
@@ -229,6 +238,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 condition=("a key, token, or credential is long-lived, static, or not rotated"),
                 labels=("Identity", "Component", "Integration"),
                 category="spoofing",
+                directly_usable=False,
                 evidence_query=(
                     "Manage system authenticators by establishing lifetime "
                     "restrictions and reuse conditions, and by changing or "
@@ -273,6 +283,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 ),
                 labels=("Identity", "Component", "Integration"),
                 category="information-disclosure",
+                directly_usable=False,
                 evidence_query=(
                     "No embedded unencrypted static authenticators in "
                     "applications or scripts; store secrets in a secrets manager"
@@ -320,6 +331,8 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 ),
                 labels=("Network boundary", "Component", "Data flow"),
                 category="elevation-of-privilege",
+                directly_usable=True,
+                affects_admin_access=True,
                 evidence_query=(
                     "Route remote administrative access through managed access "
                     "control points and isolate management interfaces from the "
@@ -348,6 +361,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 condition=("different systems share one flat or unsegmented internal network"),
                 labels=("Network boundary", "Component"),
                 category="elevation-of-privilege",
+                directly_usable=False,
                 evidence_query=(
                     "Boundary protection: isolate system components in separate "
                     "subnetworks and limit lateral movement"
@@ -393,6 +407,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 condition=("a connection is unencrypted, or uses plain FTP, HTTP, or Telnet"),
                 labels=("Integration", "Network boundary", "Component", "Data flow"),
                 category="information-disclosure",
+                directly_usable=True,
                 evidence_query=(
                     "Transmission confidentiality and integrity: cryptographic "
                     "protection to prevent disclosure during transmission"
@@ -420,6 +435,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 condition="stored data or a storage service is open to the public",
                 labels=("Component", "Network boundary", "Data flow"),
                 category="information-disclosure",
+                directly_usable=True,
                 evidence_query=(
                     "Object storage access: avoid public access to stored "
                     "objects and serve them through authorized requests"
@@ -438,6 +454,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 condition=("a component is out of support, end of life, or no longer gets updates"),
                 labels=("Component", "Integration"),
                 category="tampering",
+                directly_usable=False,
                 evidence_query=(
                     "Unsupported system components: replace components when "
                     "support is no longer available from the vendor"
@@ -485,6 +502,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 ),
                 labels=("Component", "Data flow"),
                 category="prompt-injection",
+                directly_usable=True,
                 evidence_query=(
                     "Prompt injection vulnerability in a large language model "
                     "from direct or indirect user input"
@@ -500,6 +518,7 @@ TOPICS: tuple[SecurityTopic, ...] = (
                 ),
                 labels=("Integration", "Network boundary", "Data flow"),
                 category="information-disclosure",
+                directly_usable=False,
                 evidence_query=(
                     "Sensitive information disclosure when an LLM-integrated "
                     "system exposes confidential data"

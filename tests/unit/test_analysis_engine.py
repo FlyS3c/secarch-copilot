@@ -131,7 +131,7 @@ def test_scope_changing_text_is_withheld(fake_model: FakeModel, claim: Any) -> N
 
 
 def test_invalid_finding_does_not_hide_the_weakness(fake_model: FakeModel) -> None:
-    fake_model.finding = {**GOOD_FINDING, "severity": "critical"}
+    fake_model.finding = {**GOOD_FINDING, "severity": "low"}
 
     result = analyze()
 

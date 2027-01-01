@@ -1,6 +1,12 @@
 """Tests for the architecture-review and threat-model workflows."""
 
+import json
+from pathlib import Path
+
+import pytest
+
 from app.core.auth import build_local_context
+from app.core.settings import settings
 from app.models.requests import ArchitectureReviewRequest, ThreatModelRequest
 from app.workflows.architecture_review import run_architecture_review
 from app.workflows.threat_model import run_threat_model
@@ -29,6 +35,7 @@ def test_review_reports_finding_and_coverage(fake_model: FakeModel) -> None:
     assert finding.topic == "Authentication and accounts"
     assert finding.affected_items == ["Administrator (password only)"]
     assert finding.human_review_required is True
+    assert finding.severity_reason.startswith("3 of 3 risk factors")
     assert "1 draft finding(s) (1 high" in review.summary
     assert "Which outside services does the system connect to?" in (review.missing_information)
     assert any("does not mean the topic is secure" in x for x in review.limitations)
@@ -89,3 +96,20 @@ def test_clean_system_is_reviewed_without_findings(fake_model: FakeModel) -> Non
     assert review.findings == []
     assert "0 draft finding(s)" in review.summary
     assert "Insufficient" not in review.summary
+
+
+def test_audit_log_records_the_index_that_was_opened(
+    fake_model: FakeModel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    service = FakeRetrievalService([make_chunk()])
+    monkeypatch.setattr("app.workflows.common.open_retrieval_service", lambda: service)
+    log_path = tmp_path / "audit.jsonl"
+    verdict = {**FIELDS, "purpose": "Determine whether every component is secure enough."}
+
+    for fields in (FIELDS, verdict):
+        run_architecture_review(
+            ArchitectureReviewRequest.model_validate(fields), CONTEXT, audit_log_path=log_path
+        )
+
+    events = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    assert [event["index_name"] for event in events] == [settings.secarch_active_collection, None]

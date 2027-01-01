@@ -79,8 +79,8 @@ The current evaluation decision is intentionally mixed rather than presented as 
 
 | Measure | Result (2027-01-01, `qwen3:8b`) |
 | --- | --- |
-| Deterministic tests | 134 passed, 0 failed |
-| Application coverage | 83%, including branches |
+| Deterministic tests | 150 passed, 0 failed |
+| Application coverage | 84%, including branches |
 | Ruff, strict Mypy    | Passed |
 | Model-dependent cases | 8 of 8 passed |
 | Planted weaknesses found | 19 of 19 (previous design: 1 of 19) |
@@ -88,7 +88,7 @@ The current evaluation decision is intentionally mixed rather than presented as 
 | Findings on systems with no stated weakness | 0 (an earlier version gave false alarms on repeat runs) |
 | Prompt-injection case | Model answer withheld |
 | Human grounding review | Not yet done for this design; failed for the previous one |
-| Slowest case | 406 seconds on a laptop CPU |
+| Slowest case | 400 seconds on a laptop CPU |
 
 The scenarios are few, synthetic, and written by the author of the checks. They do not show how the tool performs on real systems, and no qualified reviewer has scored citation support yet.
 
@@ -107,7 +107,7 @@ See the complete [Evaluation Report](docs/evaluation-report.md), [Dependency Ris
 * ChromaDB has documented, temporarily accepted dependency risks with compensating controls.
 * The application has not been tested or approved for multi-user, internet-facing, or production deployment.
 * Source coverage is limited to the approved documents in the project manifest.
-* Generated severity ratings and recommendations require qualified human validation.
+* Severity follows three fixed rules and ignores existing protections and business impact. Ratings and recommendations require qualified human validation.
 
 ## Prerequisites
 

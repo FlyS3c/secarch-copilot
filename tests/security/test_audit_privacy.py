@@ -95,6 +95,7 @@ def assert_metadata_only_log(
         "role",
         "policy_decision",
         "source_ids",
+        "index_name",
         "retrieved_chunk_count",
         "latency_ms",
         "result",

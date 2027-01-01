@@ -30,6 +30,8 @@ class AuditEvent(BaseModel):
         default_factory=list,
         max_length=20,
     )
+    # The evidence collection that was opened, or None when none was needed.
+    index_name: str | None = Field(default=None, max_length=512)
     retrieved_chunk_count: int = Field(ge=0, le=100)
     latency_ms: int = Field(ge=0)
     result: Literal["success", "abstained", "error"]

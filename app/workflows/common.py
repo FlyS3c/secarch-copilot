@@ -107,13 +107,13 @@ def describe_coverage(analysis: AnalysisResult) -> list[str]:
 def summarize(request: ArchitectureReviewRequest, analysis: AnalysisResult) -> str:
     """Build the summary from counted facts, not from model text."""
 
-    severities = [finding.severity for finding in analysis.findings]
+    severities = [finding.severity.level for finding in analysis.findings]
     counts = ", ".join(f"{severities.count(level)} {level}" for level in ("high", "medium", "low"))
 
     return (
         f"{request.system_name.strip()}: {len(severities)} draft finding(s) "
         f"({counts}). {len(ALL_CHECKS)} security checks were compared with the "
-        "description. Severity is a model suggestion."
+        "description. Severity follows fixed rules and is a starting point for the reviewer."
     )
 
 
@@ -133,6 +133,7 @@ def run_workflow[ResultT](
     started_at = perf_counter()
     audit_request_id = UUID(request_id) if request_id else uuid4()
     analysis = AnalysisResult()
+    index_name: str | None = None
     audit_result: Literal["success", "abstained", "error"] = "error"
     error_category: str | None = "unhandled_error"
 
@@ -141,10 +142,14 @@ def run_workflow[ResultT](
             result = build_abstention(VERDICT_LIMITATION)
             audit_result = "abstained"
         else:
+            if retrieval_service is None:
+                retrieval_service = open_retrieval_service()
+                index_name = settings.secarch_active_collection
+
             analysis = analyze_system(
                 request=request,
                 context=context,
-                retrieval_service=retrieval_service or open_retrieval_service(),
+                retrieval_service=retrieval_service,
             )
 
             # Weaknesses were detected, but the corpus supports none of them.
@@ -190,6 +195,7 @@ def run_workflow[ResultT](
                         role=context.role,
                         policy_decision="allowed",
                         source_ids=sorted({chunk.source_id for chunk in analysis.chunks.values()}),
+                        index_name=index_name,
                         retrieved_chunk_count=len(analysis.chunks),
                         latency_ms=int((perf_counter() - started_at) * 1000),
                         result=audit_result,

@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+Severity = Literal["low", "medium", "high"]
+
 ThreatCategory = Literal[
     "spoofing",
     "tampering",
@@ -44,7 +46,8 @@ class Finding(BaseModel):
     topic: str = ""
     affected_items: list[str] = Field(default_factory=list)
     risk: str
-    severity: Literal["low", "medium", "high"]
+    severity: Severity
+    severity_reason: str = ""
     recommendation: str
     citations: list[Citation]
     human_review_required: bool = True
@@ -110,7 +113,8 @@ class Threat(BaseModel):
     category: ThreatCategory
     threat: str
     affected_assets: list[str]
-    severity: Literal["low", "medium", "high"]
+    severity: Severity
+    severity_reason: str = ""
     mitigation: str
     residual_risk: str
     citations: list[Citation]
