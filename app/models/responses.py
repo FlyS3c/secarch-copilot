@@ -5,6 +5,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+# One finding per security check, so this must not be lower than their number.
+MAX_ITEMS = 30
+
 Severity = Literal["low", "medium", "high"]
 
 ThreatCategory = Literal[
@@ -100,7 +103,7 @@ class ArchitectureReview(BaseModel):
     summary: str
     assumptions: list[str]
     missing_information: list[str]
-    findings: list[Finding] = Field(max_length=15)
+    findings: list[Finding] = Field(max_length=MAX_ITEMS)
     limitations: list[str]
 
 
@@ -131,6 +134,6 @@ class ThreatModel(BaseModel):
     missing_information: list[str]
     assets: list[str] = Field(max_length=60)
     trust_boundaries: list[str] = Field(max_length=30)
-    threats: list[Threat] = Field(max_length=15)
+    threats: list[Threat] = Field(max_length=MAX_ITEMS)
     residual_risk_questions: list[str] = Field(max_length=20)
     limitations: list[str]

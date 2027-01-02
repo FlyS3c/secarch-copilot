@@ -178,10 +178,14 @@ def build_system_description(request: ArchitectureReviewRequest) -> str:
     return description
 
 
-def is_bibliography(text: str) -> bool:
+def is_bibliography(chunk: RetrievedChunk) -> bool:
     """Reference lists match topics by title but contain no guidance."""
 
-    return len(re.findall(r"https?://", text)) >= 4
+    return (
+        re.match(r"[\d.\s]*(?:references|related)\b", chunk.page_or_section, re.IGNORECASE)
+        is not None
+        or len(re.findall(r"https?://", chunk.text)) >= 4
+    )
 
 
 def clean_text(text: str) -> str:
@@ -227,7 +231,7 @@ def search_evidence(
         context=context,
         top_k=MAX_CANDIDATE_CHUNKS,
     )
-    guidance = [chunk for chunk in candidates if not is_bibliography(chunk.text)]
+    guidance = [chunk for chunk in candidates if not is_bibliography(chunk)]
     on_subject = [chunk for chunk in guidance if is_on_subject(check, chunk)]
 
     return (on_subject or guidance)[: settings.evidence_per_check]
@@ -328,6 +332,9 @@ def contains_term(statement: str, term: str) -> bool:
 
 def has_required_terms(check: SecurityCheck, statement: str) -> bool:
     """Return True when a statement uses the words this check depends on."""
+
+    if any(contains_term(statement, term) for term in check.excluded_terms):
+        return False
 
     return all(
         any(contains_term(statement, term) for term in group) for group in check.required_terms

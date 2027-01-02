@@ -1,5 +1,33 @@
 # SecArch Copilot Evaluation Report
 
+## Update: new sources and nine new checks (2027-01-01)
+
+Eight new sources were approved, and three OWASP cheat sheets were replaced by newer versions. The index is `secarch_knowledge_2027_01_01_v2`, with 18 sources and 2189 passages. Nine checks were added, for 22 in total: unauthenticated APIs, missing permission checks, unseparated customer data, unencrypted storage, outdated encryption, missing logging, editable logs, untested backups, and single points of failure.
+
+| Test (`qwen3:8b`) | Result |
+|---|---|
+| Full evaluation | 9 of 9 cases, 28 of 28 planted weaknesses, slowest case 422 s |
+| New Bluefin scenario | 9 of 9 weaknesses, no extra findings |
+| Systems with no stated weakness | No findings |
+| 90 single statements, final version | 47 of 47 weaknesses, 0 false alarms (2 runs, same result) |
+| First run on 34 new statements | 16 of 18 weaknesses, 1 false alarm |
+| First run on 22 further statements | 11 of 12 weaknesses, 1 false alarm |
+
+Full evaluation: `model-eval-20270101T214837Z-d70de877`.
+
+**What the tests changed**
+
+- The first-run rows are the fairer measure. The checks were adjusted after each of them, so the final results are on statements that are no longer unseen. One word rule was also widened before the first run, because it would have dropped a test statement.
+- An earlier full evaluation of this update passed every case, but the Bluefin review contained a false alarm: a public search page was reported as public storage. That check now also needs a word for stored data, and the case now fails if there are extra findings.
+- Citations from the wrong context were corrected. For example, a database without failover cited guidance about secrets systems.
+- The old limit of 15 findings would have made a review fail for a system with more weaknesses. It is now 30, above the number of checks.
+
+**Limits**
+
+- The 28 findings cite 10 of the 18 sources. NIST SP 800-63B-4 is searchable but was not cited in any case.
+- A system that triggers many checks can reach the 15-minute time limit. The remaining weaknesses are then listed without a finding.
+- The author of the checks also wrote the scenarios and statements. No qualified reviewer has scored the citations.
+
 ## Update: rule-based severity (2027-01-01)
 
 Severity is now set by three fixed facts instead of the model ([ADR-004](adr/ADR-004-rule-based-severity.md)). Full evaluation: 8 of 8 cases, 19 of 19 planted weaknesses, slowest case 400 s (`model-eval-20270101T184425Z-b438cbe0`).

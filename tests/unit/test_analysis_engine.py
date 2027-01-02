@@ -1,6 +1,7 @@
 """Tests for the classify, confirm, and write steps."""
 
 import json
+from dataclasses import replace
 from time import perf_counter
 from types import SimpleNamespace
 from typing import Any
@@ -13,6 +14,7 @@ from app.analysis.topics import ALL_CHECKS, TOPICS
 from app.core.auth import build_local_context
 from app.core.settings import settings
 from app.models.requests import ArchitectureReviewRequest, ThreatModelRequest
+from app.models.responses import MAX_ITEMS
 from tests.fakes import GOOD_FINDING, FakeModel, FakeRetrievalService, make_chunk
 
 CONTEXT = build_local_context("portfolio-demo", "security-architect")
@@ -396,3 +398,22 @@ def test_stalled_call_is_retried_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert engine.call_model("Prompt", {}, 0.0) == "{}"
     assert len(calls) == 2
+
+
+def test_every_check_can_report_a_finding_at_once() -> None:
+    assert len(ALL_CHECKS) <= MAX_ITEMS
+
+
+def test_protected_logs_are_not_reported_as_editable() -> None:
+    check = next(check for _, check in ALL_CHECKS if check.check_id == "editable-logs")
+
+    assert engine.has_required_terms(check, "Audit logs that administrators can delete")
+    assert not engine.has_required_terms(check, "Audit logs that nobody can change")
+
+
+def test_reference_sections_are_not_used_as_evidence() -> None:
+    chunk = make_chunk()
+
+    assert not engine.is_bibliography(chunk)
+    assert engine.is_bibliography(replace(chunk, page_or_section="References (line 300)"))
+    assert engine.is_bibliography(replace(chunk, page_or_section="10 Related Cheat Sheets"))
